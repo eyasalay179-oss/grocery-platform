@@ -1,0 +1,26 @@
+# Dependencies (recreate with npm install)
+node_modules/
+
+# Secrets: never commit real environment files
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+
+# Product photos uploaded while testing
+server/uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code local settings (personal)
+.claude/settings.local.json
