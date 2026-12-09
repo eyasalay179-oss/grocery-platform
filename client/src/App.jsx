@@ -1,121 +1,67 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { ORDER_STATUS } from './utils/orderStatus'
 
+// Step 0 test page: checks that Tailwind and our design tokens work.
+// It will be replaced by the real routes in Step 2.
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+    <main className="min-h-screen bg-page px-4 py-10">
+      <div className="mx-auto max-w-xl space-y-6">
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+          <p className="text-2xl font-semibold">
+            komşu<span className="text-brand">.</span>
           </p>
+          <h1 className="text-[28px] font-semibold tracking-tight">Design tokens test</h1>
+          <p className="text-muted">Every colour on this page comes from @theme in index.css.</p>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
+        {/* Card */}
+        <section className="rounded-xl border border-line bg-white p-5">
+          <h2 className="text-lg font-semibold">Buttons</h2>
+          <div className="mt-4 space-y-3">
+            <button
+              type="button"
+              className="h-11 w-full rounded-lg bg-brand font-semibold text-white hover:bg-brand-dark"
+            >
+              Primary button
+            </button>
+            <button
+              type="button"
+              className="h-11 w-full rounded-lg bg-ink font-semibold text-white hover:bg-ink/90"
+            >
+              Secondary button
+            </button>
+          </div>
+        </section>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <section className="rounded-xl border border-line bg-white p-5">
+          <h2 className="text-lg font-semibold">Input with error</h2>
+          <label htmlFor="email" className="mt-4 block text-sm font-medium">
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            defaultValue="eyas@example"
+            className="mt-1 h-11 w-full rounded-lg border border-danger px-3 outline-none focus:ring-2 focus:ring-danger/20"
+          />
+          <p className="mt-1 text-sm text-danger">Enter a valid email address.</p>
+        </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <section className="rounded-xl border border-line bg-white p-5">
+          <h2 className="text-lg font-semibold">Order status pills</h2>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {Object.entries(ORDER_STATUS).map(([key, status]) => (
+              <span
+                key={key}
+                className={`rounded-full px-3 py-1 text-sm font-medium ${status.className}`}
+              >
+                {status.label}
+              </span>
+            ))}
+          </div>
+        </section>
+      </div>
+    </main>
   )
 }
 
