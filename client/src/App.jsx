@@ -1,67 +1,52 @@
-import { ORDER_STATUS } from './utils/orderStatus'
+import { Route, Routes } from 'react-router-dom'
+import CustomerLayout from './components/layout/CustomerLayout'
+import OwnerLayout from './components/layout/OwnerLayout'
+import AdminLayout from './components/layout/AdminLayout'
+import HomePage from './pages/customer/HomePage'
+import PlaceholderPage from './pages/PlaceholderPage'
+import NotFoundPage from './pages/NotFoundPage'
 
-// Step 0 test page: checks that Tailwind and our design tokens work.
-// It will be replaced by the real routes in Step 2.
+// All routes from CLAUDE.md section 12.
+// Pages are placeholders until their build step. ProtectedRoute (roles) is added in Step 4.
 function App() {
   return (
-    <main className="min-h-screen bg-page px-4 py-10">
-      <div className="mx-auto max-w-xl space-y-6">
-        <div>
-          <p className="text-2xl font-semibold">
-            komşu<span className="text-brand">.</span>
-          </p>
-          <h1 className="text-[28px] font-semibold tracking-tight">Design tokens test</h1>
-          <p className="text-muted">Every colour on this page comes from @theme in index.css.</p>
-        </div>
+    <Routes>
+      {/* login and sign up have their own full-page layout, no header */}
+      <Route path="/login" element={<PlaceholderPage title="Log in" step={4} />} />
+      <Route path="/register" element={<PlaceholderPage title="Sign up" step={4} />} />
 
-        {/* Card */}
-        <section className="rounded-xl border border-line bg-white p-5">
-          <h2 className="text-lg font-semibold">Buttons</h2>
-          <div className="mt-4 space-y-3">
-            <button
-              type="button"
-              className="h-11 w-full rounded-lg bg-brand font-semibold text-white hover:bg-brand-dark"
-            >
-              Primary button
-            </button>
-            <button
-              type="button"
-              className="h-11 w-full rounded-lg bg-ink font-semibold text-white hover:bg-ink/90"
-            >
-              Secondary button
-            </button>
-          </div>
-        </section>
+      {/* customer and public pages, with the WebHeader */}
+      <Route element={<CustomerLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/shops/:id" element={<PlaceholderPage title="Shop" step={10} />} />
+        <Route path="/products/:id" element={<PlaceholderPage title="Product details" step={10} />} />
+        <Route path="/checkout" element={<PlaceholderPage title="Checkout" step={12} />} />
+        <Route path="/orders" element={<PlaceholderPage title="My orders" step={13} />} />
+        <Route path="/orders/:id" element={<PlaceholderPage title="Order details" step={13} />} />
+        <Route path="/profile" element={<PlaceholderPage title="Personal info" step={16} />} />
+      </Route>
 
-        <section className="rounded-xl border border-line bg-white p-5">
-          <h2 className="text-lg font-semibold">Input with error</h2>
-          <label htmlFor="email" className="mt-4 block text-sm font-medium">
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            defaultValue="eyas@example"
-            className="mt-1 h-11 w-full rounded-lg border border-danger px-3 outline-none focus:ring-2 focus:ring-danger/20"
-          />
-          <p className="mt-1 text-sm text-danger">Enter a valid email address.</p>
-        </section>
+      {/* shop owner panel */}
+      <Route path="/shop" element={<OwnerLayout />}>
+        <Route index element={<PlaceholderPage title="Overview" step={14} />} />
+        <Route path="orders" element={<PlaceholderPage title="Today's orders" step={14} />} />
+        <Route path="products" element={<PlaceholderPage title="Products" step={7} />} />
+        <Route path="products/new" element={<PlaceholderPage title="Add product" step={7} />} />
+        <Route path="products/:id/edit" element={<PlaceholderPage title="Edit product" step={7} />} />
+        <Route path="profile" element={<PlaceholderPage title="Shop profile" step={8} />} />
+      </Route>
 
-        <section className="rounded-xl border border-line bg-white p-5">
-          <h2 className="text-lg font-semibold">Order status pills</h2>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {Object.entries(ORDER_STATUS).map(([key, status]) => (
-              <span
-                key={key}
-                className={`rounded-full px-3 py-1 text-sm font-medium ${status.className}`}
-              >
-                {status.label}
-              </span>
-            ))}
-          </div>
-        </section>
-      </div>
-    </main>
+      {/* admin panel */}
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<PlaceholderPage title="Overview" step={15} />} />
+        <Route path="shops" element={<PlaceholderPage title="Shop applications" step={6} />} />
+        <Route path="users" element={<PlaceholderPage title="Users" step={15} />} />
+        <Route path="categories" element={<PlaceholderPage title="Categories" step={6} />} />
+        <Route path="orders" element={<PlaceholderPage title="All orders" step={15} />} />
+      </Route>
+
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   )
 }
 
