@@ -21,4 +21,13 @@ function isValidId(value) {
   return Number.isInteger(id) && id > 0;
 }
 
-module.exports = { isValidEmail, isStrongPassword, isFilled, isValidId };
+// a real calendar date written as YYYY-MM-DD ("12/12/2026" and "2026-02-31" are not)
+function isValidDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  // JavaScript turns 31 February into 3 March, so check that the date stayed the same
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+}
+
+module.exports = { isValidEmail, isStrongPassword, isFilled, isValidId, isValidDate };

@@ -2,17 +2,16 @@ const myOrderService = require('../services/myOrderService');
 const httpError = require('../utils/httpError');
 const { toText } = require('../utils/formValues');
 const { isValidId } = require('../utils/validators');
+const { ORDER_STATUSES } = require('../utils/orderStatuses');
 
-// every status an order can have (for the ?status= filter)
-const ALL_STATUSES = ['pending', 'accepted', 'rejected', 'preparing', 'out_for_delivery', 'delivered', 'cancelled'];
-// the ones a shop can choose ("pending" is only set when the customer places the order)
+// the statuses a shop can choose ("pending" is only set when the customer places the order)
 const SHOP_STATUSES = ['accepted', 'rejected', 'preparing', 'out_for_delivery', 'delivered', 'cancelled'];
 
 // GET /api/my-shop/orders   or   /api/my-shop/orders?status=pending
 async function list(req, res, next) {
   try {
     const status = req.query.status || undefined; // "?status=" with nothing after it means all
-    if (status !== undefined && !ALL_STATUSES.includes(status)) {
+    if (status !== undefined && !ORDER_STATUSES.includes(status)) {
       throw httpError(400, 'Unknown order status');
     }
 

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { useOutletContext } from 'react-router-dom'
 import api, { getErrorMessage } from '../../services/api'
 import ButtonLink from '../../components/ui/ButtonLink'
 import ErrorState from '../../components/ui/ErrorState'
 import ImageFrame from '../../components/ui/ImageFrame'
+import Panel from '../../components/ui/Panel'
 import Spinner from '../../components/ui/Spinner'
 import StatusBadge from '../../components/ui/StatusBadge'
 import { useAuth } from '../../context/AuthContext'
@@ -61,21 +62,6 @@ function Tile({ label, value, note }) {
       <p className="mt-1 text-3xl font-semibold">{value}</p>
       <p className="mt-1 text-sm text-muted">{note}</p>
     </div>
-  )
-}
-
-// white box with a title on the left and a link on the right
-function Panel({ title, linkTo, linkText, children }) {
-  return (
-    <section className="rounded-xl border border-line bg-white">
-      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-        <h2 className="text-lg font-semibold">{title}</h2>
-        <Link to={linkTo} className="text-sm font-semibold text-brand-dark hover:underline">
-          {linkText} →
-        </Link>
-      </div>
-      {children}
-    </section>
   )
 }
 

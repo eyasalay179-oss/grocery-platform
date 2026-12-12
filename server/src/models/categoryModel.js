@@ -48,4 +48,10 @@ async function remove(db, id) {
   await db.query('DELETE FROM categories WHERE id = ?', [id]);
 }
 
-module.exports = { findAllWithCounts, findUsedByShop, findById, countProducts, create, rename, remove };
+// how many categories there are (admin overview)
+async function countAll(db) {
+  const [rows] = await db.query('SELECT COUNT(*) AS total FROM categories');
+  return rows[0].total;
+}
+
+module.exports = { findAllWithCounts, findUsedByShop, findById, countProducts, create, rename, remove, countAll };

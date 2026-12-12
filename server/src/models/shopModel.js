@@ -106,6 +106,16 @@ async function updateStatus(db, id, fromStatus, toStatus, reason) {
   return result.affectedRows === 1;
 }
 
+// for the admin overview: shops customers can see (approved) and shops waiting for the admin (pending)
+async function countByStatus(db) {
+  const [rows] = await db.query(
+    `SELECT COALESCE(SUM(status = 'approved'), 0) AS active_shops,
+            COALESCE(SUM(status = 'pending'), 0) AS pending_shops
+     FROM shops`
+  );
+  return rows[0];
+}
+
 module.exports = {
   create,
   findByOwnerId,
@@ -116,4 +126,5 @@ module.exports = {
   findAllForAdmin,
   findByIdForAdmin,
   updateStatus,
+  countByStatus,
 };

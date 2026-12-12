@@ -153,6 +153,62 @@ async function statsByShop(db, shopId) {
   return rows[0];
 }
 
+// "placed on this date": from 00:00 of that day up to (not including) 00:00 of the next day.
+// It needs the date twice, so the queries below push it into params twice.
+const PLACED_ON = 'o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY)';
+
+// Every order on the platform for the admin, newest first. The three filters are optional.
+// Only the fixed text below is added to the SQL; the values still go in as ? placeholders.
+async function findAllForAdmin(db, { shopId, status, date }) {
+  const where = [];
+  const params = [];
+  if (shopId) {
+    where.push('o.shop_id = ?');
+    params.push(shopId);
+  }
+  if (status) {
+    where.push('o.status = ?');
+    params.push(status);
+  }
+  if (date) {
+    where.push(PLACED_ON);
+    params.push(date, date);
+  }
+
+  let sql = `
+    SELECT o.id, o.status, o.total_amount, o.created_at, o.shop_id,
+           s.name AS shop_name, u.full_name AS customer_name
+    FROM orders o
+    JOIN shops s ON s.id = o.shop_id
+    JOIN users u ON u.id = o.customer_id`;
+  if (where.length > 0) sql += ` WHERE ${where.join(' AND ')}`;
+  sql += ' ORDER BY o.id DESC';
+
+  const [rows] = await db.query(sql, params);
+  return rows;
+}
+
+// how many orders were placed on that date (without a date: ever), whatever the shop or status
+async function countForAdmin(db, date) {
+  let sql = 'SELECT COUNT(*) AS total FROM orders o';
+  const params = [];
+  if (date) {
+    sql += ` WHERE ${PLACED_ON}`;
+    params.push(date, date);
+  }
+
+  const [rows] = await db.query(sql, params);
+  return rows[0].total;
+}
+
+// the orders placed today, counted per status: [{ status: 'pending', total: 2 }, ...]
+async function countTodayByStatus(db) {
+  const [rows] = await db.query(
+    'SELECT status, COUNT(*) AS total FROM orders WHERE created_at >= CURDATE() GROUP BY status'
+  );
+  return rows;
+}
+
 module.exports = {
   create,
   addItem,
@@ -166,4 +222,7 @@ module.exports = {
   findByShop,
   findItemsByShop,
   statsByShop,
+  findAllForAdmin,
+  countForAdmin,
+  countTodayByStatus,
 };

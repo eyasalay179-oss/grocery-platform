@@ -1,4 +1,5 @@
 // SQL for the products table.
+const escapeLike = require('../utils/escapeLike');
 
 // product columns + the name of its category
 const COLUMNS = `
@@ -16,12 +17,6 @@ async function findByShop(db, shopId) {
 async function findById(db, id) {
   const [rows] = await db.query(`SELECT ${COLUMNS} ${FROM} WHERE p.id = ?`, [id]);
   return rows[0];
-}
-
-// In LIKE, % and _ are wildcards. A backslash in front makes them normal characters,
-// so searching "50%" really looks for "50%".
-function escapeLike(text) {
-  return text.replace(/[\\%_]/g, '\\$&');
 }
 
 // Products customers can see in one shop, with an optional search and category.

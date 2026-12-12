@@ -12,14 +12,16 @@ import CheckoutPage from './pages/customer/CheckoutPage'
 import OrdersPage from './pages/customer/OrdersPage'
 import OrderDetailsPage from './pages/customer/OrderDetailsPage'
 import ProfilePage from './pages/customer/ProfilePage'
+import AdminOverviewPage from './pages/admin/AdminOverviewPage'
 import ShopApplicationsPage from './pages/admin/ShopApplicationsPage'
+import UsersPage from './pages/admin/UsersPage'
 import CategoriesPage from './pages/admin/CategoriesPage'
+import AllOrdersPage from './pages/admin/AllOrdersPage'
 import OverviewPage from './pages/shop/OverviewPage'
 import OrderBoardPage from './pages/shop/OrderBoardPage'
 import ProductsPage from './pages/shop/ProductsPage'
 import ProductFormPage from './pages/shop/ProductFormPage'
 import ShopProfilePage from './pages/shop/ShopProfilePage'
-import PlaceholderPage from './pages/PlaceholderPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 // All routes from CLAUDE.md section 12.
@@ -62,11 +64,11 @@ function App() {
       {/* admin panel */}
       <Route element={<ProtectedRoute roles={['admin']} />}>
         <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<PlaceholderPage title="Overview" step={15} />} />
+          <Route index element={<AdminOverviewPage />} />
           <Route path="shops" element={<ShopApplicationsPage />} />
-          <Route path="users" element={<PlaceholderPage title="Users" step={15} />} />
+          <Route path="users" element={<UsersPage />} />
           <Route path="categories" element={<CategoriesPage />} />
-          <Route path="orders" element={<PlaceholderPage title="All orders" step={15} />} />
+          <Route path="orders" element={<AllOrdersPage />} />
         </Route>
       </Route>
 

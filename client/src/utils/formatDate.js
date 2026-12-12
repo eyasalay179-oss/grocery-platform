@@ -50,3 +50,19 @@ export function formatTimeAgo(value) {
 export function isToday(value) {
   return daysSince(value) === 0
 }
+
+// "Monday, 16 November" (the small line above the admin's Overview title)
+export function formatLongDate(value) {
+  const date = new Date(value)
+  const weekday = date.toLocaleDateString('en-GB', { weekday: 'long' })
+  const dayAndMonth = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
+  return `${weekday}, ${dayAndMonth}`
+}
+
+// A Date -> "2026-12-31" in the user's own time zone: the format <input type="date"> uses.
+// (toISOString() gives the UTC date, which is still yesterday just after midnight in Türkiye.)
+export function toDateInputValue(date) {
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
