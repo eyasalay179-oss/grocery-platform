@@ -2,11 +2,7 @@ const pool = require('../config/db');
 const cartModel = require('../models/cartModel');
 const productModel = require('../models/productModel');
 const httpError = require('../utils/httpError');
-
-// money with 2 decimals (44.9 * 3 gives 134.70000000000002 in JavaScript)
-function round2(value) {
-  return Math.round(value * 100) / 100;
-}
+const { round2 } = require('../utils/money');
 
 // what is wrong with a basket line, or null. Any problem blocks checkout.
 function lineProblem(row) {

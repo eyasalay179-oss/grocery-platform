@@ -44,8 +44,10 @@ async function remove(db, id) {
   await db.query('DELETE FROM cart_items WHERE id = ?', [id]);
 }
 
+// returns how many lines were deleted (placing an order checks this)
 async function clear(db, customerId) {
-  await db.query('DELETE FROM cart_items WHERE customer_id = ?', [customerId]);
+  const [result] = await db.query('DELETE FROM cart_items WHERE customer_id = ?', [customerId]);
+  return result.affectedRows;
 }
 
 module.exports = { findByCustomer, findById, upsert, updateQuantity, remove, clear };

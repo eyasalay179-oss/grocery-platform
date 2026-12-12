@@ -8,6 +8,7 @@ import RegisterPage from './pages/auth/RegisterPage'
 import HomePage from './pages/customer/HomePage'
 import ShopPage from './pages/customer/ShopPage'
 import ProductPage from './pages/customer/ProductPage'
+import CheckoutPage from './pages/customer/CheckoutPage'
 import ProfilePage from './pages/customer/ProfilePage'
 import ShopApplicationsPage from './pages/admin/ShopApplicationsPage'
 import CategoriesPage from './pages/admin/CategoriesPage'
@@ -35,7 +36,7 @@ function App() {
 
         {/* customers only */}
         <Route element={<ProtectedRoute roles={['customer']} />}>
-          <Route path="/checkout" element={<PlaceholderPage title="Checkout" step={12} />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/orders" element={<PlaceholderPage title="My orders" step={13} />} />
           <Route path="/orders/:id" element={<PlaceholderPage title="Order details" step={13} />} />
           <Route path="/profile" element={<ProfilePage />} />

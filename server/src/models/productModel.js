@@ -90,6 +90,20 @@ async function remove(db, id) {
   await db.query('DELETE FROM products WHERE id = ?', [id]);
 }
 
+// Reads one product and LOCKS its row until the transaction ends (commit or rollback).
+// Another order that wants the same product has to wait here until we are done.
+async function lockForOrder(db, id) {
+  const [rows] = await db.query(
+    'SELECT id, name, price, stock_quantity, is_available FROM products WHERE id = ? FOR UPDATE',
+    [id]
+  );
+  return rows[0];
+}
+
+async function reduceStock(db, id, quantity) {
+  await db.query('UPDATE products SET stock_quantity = stock_quantity - ? WHERE id = ?', [quantity, id]);
+}
+
 module.exports = {
   findByShop,
   findById,
@@ -99,4 +113,6 @@ module.exports = {
   update,
   updateAvailability,
   remove,
+  lockForOrder,
+  reduceStock,
 };

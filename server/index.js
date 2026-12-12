@@ -13,6 +13,7 @@ const myShopRoutes = require('./src/routes/myShop');
 const shopRoutes = require('./src/routes/shops');
 const productRoutes = require('./src/routes/products');
 const cartRoutes = require('./src/routes/cart');
+const orderRoutes = require('./src/routes/orders');
 
 const app = express();
 
@@ -47,6 +48,7 @@ app.use('/api/my-shop', myShopRoutes);
 app.use('/api/shops', shopRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
+app.use('/api/orders', orderRoutes);
 
 // unknown /api routes -> 404 in our normal error format
 app.use('/api', (req, res) => {
