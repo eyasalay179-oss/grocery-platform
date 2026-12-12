@@ -38,6 +38,26 @@ async function updateOpen(db, id, isOpen) {
   await db.query('UPDATE shops SET is_open = ? WHERE id = ?', [isOpen, id]);
 }
 
+// Shops customers may see: approved ones only (closed shops too, the page shows them faded).
+// product_count = products the customer can see. Open shops come first.
+async function findApproved(db, district) {
+  let sql = `
+    SELECT s.id, s.name, s.address, s.district, s.logo_url, s.delivery_fee, s.min_order_amount, s.is_open,
+           (SELECT COUNT(*) FROM products p
+            WHERE p.shop_id = s.id AND p.is_available = TRUE) AS product_count
+    FROM shops s
+    WHERE s.status = 'approved'`;
+  const params = [];
+  if (district) {
+    sql += ' AND s.district = ?';
+    params.push(district);
+  }
+  sql += ' ORDER BY s.is_open DESC, s.id';
+
+  const [rows] = await db.query(sql, params);
+  return rows;
+}
+
 // shop columns + the owner's details, for the admin pages
 const ADMIN_COLUMNS = `
   s.id, s.name, s.description, s.address, s.district, s.phone, s.logo_url,
@@ -81,6 +101,7 @@ module.exports = {
   findByOwnerId,
   updateProfile,
   updateOpen,
+  findApproved,
   findAllForAdmin,
   findByIdForAdmin,
   updateStatus,

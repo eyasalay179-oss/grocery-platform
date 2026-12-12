@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import AuthLayout from '../../components/layout/AuthLayout'
 import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
@@ -32,7 +32,9 @@ const EMPTY_FORM = {
 function RegisterPage() {
   const { user, register } = useAuth()
   const navigate = useNavigate()
-  const [role, setRole] = useState('customer')
+  const [searchParams] = useSearchParams()
+  // "Register your shop" on the home page opens /register?role=shop_owner
+  const [role, setRole] = useState(searchParams.get('role') === 'shop_owner' ? 'shop_owner' : 'customer')
   const [form, setForm] = useState(EMPTY_FORM)
   const [agree, setAgree] = useState(false)
   const [errors, setErrors] = useState({})

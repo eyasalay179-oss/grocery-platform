@@ -26,7 +26,7 @@ The project is built in small steps ([docs/BUILD_PROMPTS.md](docs/BUILD_PROMPTS.
 - [x] Step 8 – Shop profile and approval status (shop owner)
 
 **Phase 3 – Browsing**
-- [ ] Step 9 – Home page with the shop list and district filter
+- [x] Step 9 – Home page with the shop list and district filter
 - [ ] Step 10 – Shop page, product search and product details
 
 **Phase 4 – Basket**
