@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, NavLink, useSearchParams } from 'react-router-dom'
 import Logo from './Logo'
 import { BagIcon, PinIcon, SearchIcon } from '../ui/icons'
 import { useAuth } from '../../context/AuthContext'
@@ -46,9 +46,15 @@ function WebHeader() {
           )}
           {user?.role === 'customer' && (
             <>
-              <Link to="/orders" className="hidden rounded-lg px-3 py-2 text-sm font-medium hover:bg-soft sm:block">
+              {/* NavLink knows if we are on /orders or /orders/5, then the link gets the grey background */}
+              <NavLink
+                to="/orders"
+                className={({ isActive }) =>
+                  `hidden rounded-lg px-3 py-2 text-sm font-medium hover:bg-soft sm:block ${isActive ? 'bg-soft' : ''}`
+                }
+              >
                 My orders
-              </Link>
+              </NavLink>
               <Link to="/checkout" className="relative rounded-lg p-2 hover:bg-soft" aria-label={`Basket, ${cartCount} items`}>
                 <BagIcon />
                 {cartCount > 0 && (

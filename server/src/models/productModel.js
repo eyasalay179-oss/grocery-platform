@@ -104,6 +104,11 @@ async function reduceStock(db, id, quantity) {
   await db.query('UPDATE products SET stock_quantity = stock_quantity - ? WHERE id = ?', [quantity, id]);
 }
 
+// a cancelled or rejected order gives its quantities back
+async function returnStock(db, id, quantity) {
+  await db.query('UPDATE products SET stock_quantity = stock_quantity + ? WHERE id = ?', [quantity, id]);
+}
+
 module.exports = {
   findByShop,
   findById,
@@ -115,4 +120,5 @@ module.exports = {
   remove,
   lockForOrder,
   reduceStock,
+  returnStock,
 };

@@ -1,6 +1,7 @@
 const orderService = require('../services/orderService');
 const httpError = require('../utils/httpError');
 const { toText } = require('../utils/formValues');
+const { isValidId } = require('../utils/validators');
 
 // checks all checkout fields at once, so the form can show every error under its field
 function readCheckout(body = {}) {
@@ -23,6 +24,11 @@ function readCheckout(body = {}) {
   return { deliveryAddress, contactPhone, note: note || null };
 }
 
+function readOrderId(params) {
+  if (!isValidId(params.id)) throw httpError(404, 'Order not found');
+  return Number(params.id);
+}
+
 // POST /api/orders   { deliveryAddress, contactPhone, note }
 // No items or prices in the body: the server takes them from the basket in the database.
 async function placeOrder(req, res, next) {
@@ -35,4 +41,34 @@ async function placeOrder(req, res, next) {
   }
 }
 
-module.exports = { placeOrder };
+// GET /api/orders   (only the orders of the logged-in customer)
+async function list(req, res, next) {
+  try {
+    const orders = await orderService.listOrders(req.user.id);
+    res.json({ orders });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /api/orders/:id
+async function getOne(req, res, next) {
+  try {
+    const order = await orderService.getOrder(req.user.id, readOrderId(req.params));
+    res.json({ order });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// PATCH /api/orders/:id/cancel
+async function cancel(req, res, next) {
+  try {
+    const order = await orderService.cancelOrder(req.user.id, readOrderId(req.params));
+    res.json({ order });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { placeOrder, list, getOne, cancel };

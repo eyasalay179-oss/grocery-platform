@@ -91,6 +91,14 @@ export function MinusIcon({ className }) {
   )
 }
 
+export function ChevronRightIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M9 6l6 6-6 6" />
+    </Svg>
+  )
+}
+
 export function SearchIcon({ className }) {
   return (
     <Svg className={className}>

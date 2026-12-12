@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import GreyPage from '../../components/layout/GreyPage'
 import Button from '../../components/ui/Button'
 import ButtonLink from '../../components/ui/ButtonLink'
 import Card from '../../components/ui/Card'
@@ -16,15 +17,6 @@ import { formatMoney } from '../../utils/formatMoney'
 import OrderPlaced from './OrderPlaced'
 
 const money = (amount) => formatMoney(amount, { decimals: true })
-
-// light grey page under the header (the header is 4rem high)
-function GreyPage({ children }) {
-  return (
-    <div className="min-h-[calc(100vh-4rem)] bg-page">
-      <div className="mx-auto max-w-6xl px-4 py-8">{children}</div>
-    </div>
-  )
-}
 
 // Why "Place order" is switched off. The server decides can_checkout, here we only explain it.
 function blockedReason(cart) {

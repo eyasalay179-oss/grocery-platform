@@ -116,4 +116,65 @@ async function placeOrder(customerId, { deliveryAddress, contactPhone, note }) {
   }
 }
 
-module.exports = { placeOrder };
+async function listOrders(customerId) {
+  return orderModel.findByCustomer(pool, customerId);
+}
+
+// One order with its items and status history, only for the customer who placed it
+async function getOrder(customerId, orderId) {
+  const order = await orderModel.findById(pool, orderId);
+  if (!order) throw httpError(404, 'Order not found');
+  if (order.customer_id !== customerId) throw httpError(403, 'This order belongs to another customer');
+
+  const items = await orderModel.findItems(pool, orderId);
+  const history = await orderModel.findHistory(pool, orderId);
+  return {
+    ...order,
+    items: items.map((item) => ({ ...item, line_total: round2(item.unit_price * item.quantity) })),
+    history,
+  };
+}
+
+// BR-03: the quantities of an order go back to the products.
+// A product that was deleted since then has product_id NULL and is skipped.
+async function returnStock(db, orderId) {
+  const items = await orderModel.findItems(db, orderId);
+  const lines = items
+    .filter((item) => item.product_id !== null)
+    .sort((a, b) => a.product_id - b.product_id); // same order as placeOrder, so no deadlock
+  for (const line of lines) {
+    await productModel.returnStock(db, line.product_id, line.quantity);
+  }
+}
+
+// The customer may cancel only while the order is still pending (BR-04)
+async function cancelOrder(customerId, orderId) {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    // lock the order first: if the shop is accepting it right now, one of us waits for the other
+    const order = await orderModel.lockById(conn, orderId);
+    if (!order) throw httpError(404, 'Order not found');
+    if (order.customer_id !== customerId) throw httpError(403, 'This order belongs to another customer');
+    if (order.status !== 'pending') {
+      throw httpError(409, 'This order can no longer be cancelled. You can only cancel before the shop accepts.');
+    }
+
+    // status, stock and history change together, or not at all
+    await orderModel.updateStatus(conn, orderId, 'cancelled', null);
+    await returnStock(conn, orderId);
+    await orderModel.addStatus(conn, orderId, 'cancelled', customerId);
+
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+
+  return getOrder(customerId, orderId);
+}
+
+module.exports = { placeOrder, listOrders, getOrder, cancelOrder };

@@ -14,3 +14,10 @@ export const ORDER_STATUS = {
 export function getOrderStatus(status) {
   return ORDER_STATUS[status] || { label: status, className: 'bg-gray-100 text-gray-700' }
 }
+
+// nothing more happens to an order in one of these (CLAUDE.md section 9)
+const FINAL_STATUSES = ['delivered', 'rejected', 'cancelled']
+
+export function isFinished(status) {
+  return FINAL_STATUSES.includes(status)
+}

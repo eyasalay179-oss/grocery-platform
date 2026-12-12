@@ -9,5 +9,8 @@ const router = express.Router();
 router.use(verifyToken, requireRole('customer'));
 
 router.post('/', orderController.placeOrder);
+router.get('/', orderController.list);
+router.get('/:id', orderController.getOne);
+router.patch('/:id/cancel', orderController.cancel);
 
 module.exports = router;

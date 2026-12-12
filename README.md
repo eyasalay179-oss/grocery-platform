@@ -34,7 +34,7 @@ The project is built in small steps ([docs/BUILD_PROMPTS.md](docs/BUILD_PROMPTS.
 
 **Phase 5 – Ordering**
 - [x] Step 12 – Checkout and placing an order
-- [ ] Step 13 – My orders and order details
+- [x] Step 13 – My orders and order details
 
 **Phase 6 – Shop order processing**
 - [ ] Step 14 – Order board and shop overview
