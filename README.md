@@ -21,7 +21,7 @@ The project is built in small steps ([docs/BUILD_PROMPTS.md](docs/BUILD_PROMPTS.
 - [x] Step 5 – Demo data script
 
 **Phase 2 – Admin and shop setup**
-- [ ] Step 6 – Shop applications and categories (admin)
+- [x] Step 6 – Shop applications and categories (admin)
 - [ ] Step 7 – Products with image upload (shop owner)
 - [ ] Step 8 – Shop profile and approval status (shop owner)
 

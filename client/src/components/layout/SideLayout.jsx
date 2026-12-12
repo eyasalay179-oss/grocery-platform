@@ -4,7 +4,8 @@ import { useAuth } from '../../context/AuthContext'
 
 // Shared side menu for the shop panel and the admin panel (PDF pages 24 and 25).
 // On screens under 768px (md) the menu moves to the top and the links scroll sideways.
-function SideLayout({ panelName, homePath, links, bottomCard }) {
+// outletContext is handed to the pages inside (they read it with useOutletContext).
+function SideLayout({ panelName, homePath, links, bottomCard, outletContext }) {
   const navigate = useNavigate()
   const { logout } = useAuth()
 
@@ -62,7 +63,7 @@ function SideLayout({ panelName, homePath, links, bottomCard }) {
       </aside>
 
       <main className="flex-1 p-4 md:p-8">
-        <Outlet />
+        <Outlet context={outletContext} />
       </main>
     </div>
   )

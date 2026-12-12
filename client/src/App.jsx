@@ -7,6 +7,8 @@ import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import HomePage from './pages/customer/HomePage'
 import ProfilePage from './pages/customer/ProfilePage'
+import ShopApplicationsPage from './pages/admin/ShopApplicationsPage'
+import CategoriesPage from './pages/admin/CategoriesPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import NotFoundPage from './pages/NotFoundPage'
 
@@ -51,9 +53,9 @@ function App() {
       <Route element={<ProtectedRoute roles={['admin']} />}>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<PlaceholderPage title="Overview" step={15} />} />
-          <Route path="shops" element={<PlaceholderPage title="Shop applications" step={6} />} />
+          <Route path="shops" element={<ShopApplicationsPage />} />
           <Route path="users" element={<PlaceholderPage title="Users" step={15} />} />
-          <Route path="categories" element={<PlaceholderPage title="Categories" step={6} />} />
+          <Route path="categories" element={<CategoriesPage />} />
           <Route path="orders" element={<PlaceholderPage title="All orders" step={15} />} />
         </Route>
       </Route>

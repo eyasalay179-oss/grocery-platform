@@ -1,7 +1,23 @@
+import { useCallback, useEffect, useState } from 'react'
 import SideLayout from './SideLayout'
+import api from '../../services/api'
 
-// Admin panel (PDF page 25). pendingShops is filled from the API in Step 6.
-function AdminLayout({ pendingShops = 0 }) {
+// Admin panel (PDF page 25).
+function AdminLayout() {
+  const [pendingShops, setPendingShops] = useState(0)
+
+  // the orange number next to "Shop applications"
+  const refreshPendingShops = useCallback(() => {
+    api
+      .get('/admin/shops', { params: { status: 'pending' } })
+      .then((res) => setPendingShops(res.data.shops.length))
+      .catch(() => {}) // only a badge: the page itself shows any error
+  }, [])
+
+  useEffect(() => {
+    refreshPendingShops()
+  }, [refreshPendingShops])
+
   const links = [
     { to: '/admin', label: 'Overview' },
     { to: '/admin/shops', label: 'Shop applications', count: pendingShops },
@@ -22,7 +38,16 @@ function AdminLayout({ pendingShops = 0 }) {
     </div>
   )
 
-  return <SideLayout panelName="Admin panel" homePath="/admin" links={links} bottomCard={bottomCard} />
+  // pages call refreshPendingShops() after they approve or reject a shop
+  return (
+    <SideLayout
+      panelName="Admin panel"
+      homePath="/admin"
+      links={links}
+      bottomCard={bottomCard}
+      outletContext={{ refreshPendingShops }}
+    />
+  )
 }
 
 export default AdminLayout

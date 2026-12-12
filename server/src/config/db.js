@@ -14,6 +14,14 @@ const pool = mysql.createPool({
   // MySQL 8 needs this to log in after a restart. Only safe on our own PC,
   // so it is off for a remote database (that one uses TLS in deployment).
   allowPublicKeyRetrieval: process.env.DB_HOST === 'localhost',
+  // BOOLEAN columns are TINYINT(1) in MySQL (0 or 1): give them to us as true / false
+  typeCast(field, next) {
+    if (field.type === 'TINY' && field.length === 1) {
+      const value = field.string(); // null stays null (e.g. from a LEFT JOIN)
+      return value === null ? null : value === '1';
+    }
+    return next();
+  },
 });
 
 module.exports = pool;

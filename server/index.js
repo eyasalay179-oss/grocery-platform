@@ -6,6 +6,8 @@ const cors = require('cors');
 const pool = require('./src/config/db');
 const errorHandler = require('./src/middleware/errorHandler');
 const authRoutes = require('./src/routes/auth');
+const categoryRoutes = require('./src/routes/categories');
+const adminRoutes = require('./src/routes/admin');
 
 const app = express();
 
@@ -25,6 +27,8 @@ app.get('/api/health', async (req, res, next) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/admin', adminRoutes);
 
 // unknown /api routes -> 404 in our normal error format
 app.use('/api', (req, res) => {

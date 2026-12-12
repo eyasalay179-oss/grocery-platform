@@ -15,4 +15,10 @@ function isFilled(value) {
   return typeof value === 'string' && value.trim() !== '';
 }
 
-module.exports = { isValidEmail, isStrongPassword, isFilled };
+// ids in URLs must be whole numbers above 0 ("abc" or "-1" are not)
+function isValidId(value) {
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0;
+}
+
+module.exports = { isValidEmail, isStrongPassword, isFilled, isValidId };
