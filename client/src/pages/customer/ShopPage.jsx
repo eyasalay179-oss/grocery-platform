@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import api, { getErrorMessage } from '../../services/api'
 import Button from '../../components/ui/Button'
 import ButtonLink from '../../components/ui/ButtonLink'
@@ -10,8 +10,11 @@ import Spinner from '../../components/ui/Spinner'
 import ErrorState from '../../components/ui/ErrorState'
 import EmptyState from '../../components/ui/EmptyState'
 import Toast from '../../components/ui/Toast'
-import { BagIcon, SearchIcon } from '../../components/ui/icons'
+import { SearchIcon } from '../../components/ui/icons'
+import BasketPanel from './BasketPanel'
 import { useAuth } from '../../context/AuthContext'
+import { useCart } from '../../context/CartContext'
+import useAddToBasket from '../../hooks/useAddToBasket'
 import useToast from '../../hooks/useToast'
 import { formatMoney } from '../../utils/formatMoney'
 import { imageUrl } from '../../utils/imageUrl'
@@ -31,8 +34,7 @@ function InfoBox({ label, value }) {
 function ShopPage() {
   const { id } = useParams()
   const { user } = useAuth()
-  const navigate = useNavigate()
-  const location = useLocation()
+  const { cart, busy, updateItem, removeItem, reloadCart } = useCart()
   const [searchParams, setSearchParams] = useSearchParams()
   const categoryId = searchParams.get('category') || ''
 
@@ -46,6 +48,7 @@ function ShopPage() {
   const [productsError, setProductsError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
   const [toast, setToast] = useToast()
+  const addToBasket = useAddToBasket(setToast)
 
   // the shop and the categories for its tabs
   useEffect(() => {
@@ -66,6 +69,11 @@ function ShopPage() {
       ignore = true
     }
   }, [id, reloadKey])
+
+  // fresh prices and stock in the basket panel every time a shop page opens
+  useEffect(() => {
+    reloadCart().catch(() => {})
+  }, [reloadCart])
 
   // search 0.3 s after the user stops typing, not once for every letter
   useEffect(() => {
@@ -114,13 +122,10 @@ function ShopPage() {
     chooseCategory('')
   }
 
-  // Step 11 connects this to the basket. Until then guests log in first, customers get a note.
-  function handleAdd() {
-    if (!user) {
-      navigate('/login', { state: { from: location } })
-      return
-    }
-    setToast('The basket is added in Step 11')
+  // − down to 0 takes the product out of the basket
+  function changeQuantity(line, quantity) {
+    const request = quantity === 0 ? removeItem(line.id) : updateItem(line.id, quantity)
+    request.catch((err) => setToast(getErrorMessage(err)))
   }
 
   if (shopError) {
@@ -143,6 +148,8 @@ function ShopPage() {
 
   // shop owners and admins can look, but only customers (or guests who log in) can order
   const canBuy = !user || user.role === 'customer'
+  // which products are in the basket, and how many: product id -> basket line
+  const lineByProduct = new Map(cart.items.map((line) => [line.product_id, line]))
 
   function renderProducts() {
     if (productsLoading) return <Spinner label="Loading products…" />
@@ -160,12 +167,22 @@ function ShopPage() {
       return <EmptyState title="No products yet" text="This shop has not added any products." />
     }
     return (
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-        {products.map((product) => (
-          <li key={product.id}>
-            <ProductCard product={product} onAdd={canBuy ? handleAdd : undefined} canAdd={shop.is_open} />
-          </li>
-        ))}
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {products.map((product) => {
+          const line = lineByProduct.get(product.id)
+          return (
+            <li key={product.id}>
+              <ProductCard
+                product={product}
+                quantity={line ? line.quantity : 0}
+                onAdd={canBuy ? addToBasket : undefined}
+                onChangeQuantity={(quantity) => changeQuantity(line, quantity)}
+                canAdd={shop.is_open}
+                busy={busy}
+              />
+            </li>
+          )
+        })}
       </ul>
     )
   }
@@ -204,7 +221,7 @@ function ShopPage() {
         </p>
       )}
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_300px]">
+      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0">
           <div className="relative">
             <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
@@ -239,18 +256,14 @@ function ShopPage() {
           <div className="mt-5">{renderProducts()}</div>
         </div>
 
-        {/* placeholder: the real basket is built in Step 11 */}
-        <aside className="hidden lg:block">
-          <div className="sticky top-4 rounded-xl border border-line bg-white p-5">
-            <h2 className="text-xl font-semibold">My basket</h2>
-            <div className="flex flex-col items-center py-10 text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-soft text-gray-400">
-                <BagIcon className="h-7 w-7" />
-              </span>
-              <p className="mt-3 text-sm text-muted">Tap + on a product to add it.</p>
+        {/* on phones the basket comes after the products, on big screens it sticks on the right */}
+        {canBuy && (
+          <aside>
+            <div className="lg:sticky lg:top-4">
+              <BasketPanel shopId={shop.id} onError={setToast} />
             </div>
-          </div>
-        </aside>
+          </aside>
+        )}
       </div>
 
       <Toast message={toast} />

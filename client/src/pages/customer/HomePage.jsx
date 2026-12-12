@@ -14,6 +14,7 @@ import { useAuth } from '../../context/AuthContext'
 import { DISTRICTS } from '../../utils/districts'
 import { formatMoney } from '../../utils/formatMoney'
 import { imageUrl } from '../../utils/imageUrl'
+import { plural } from '../../utils/plural'
 
 // Chips above the shop list. They filter the shops we already loaded (no new request).
 const FILTERS = [
@@ -28,11 +29,6 @@ const FACTS = [
   { value: 'Cash', label: 'at your door' },
   { value: 'Live', label: 'order tracking' },
 ]
-
-// "1 shop", "6 shops"
-function plural(count, word) {
-  return `${count} ${count === 1 ? word : `${word}s`}`
-}
 
 // Home page (PDF pages 3–4).
 // The chosen district is kept in the URL (/?district=Başakşehir), so refresh and Back keep it.

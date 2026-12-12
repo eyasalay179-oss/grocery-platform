@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import api, { getErrorMessage } from '../../services/api'
 import Button from '../../components/ui/Button'
 import ButtonLink from '../../components/ui/ButtonLink'
@@ -11,6 +11,8 @@ import ErrorState from '../../components/ui/ErrorState'
 import EmptyState from '../../components/ui/EmptyState'
 import Toast from '../../components/ui/Toast'
 import { useAuth } from '../../context/AuthContext'
+import { useCart } from '../../context/CartContext'
+import useAddToBasket from '../../hooks/useAddToBasket'
 import useToast from '../../hooks/useToast'
 import { formatMoney } from '../../utils/formatMoney'
 import { imageUrl } from '../../utils/imageUrl'
@@ -40,14 +42,14 @@ function Detail({ label, value }) {
 function ProductPage() {
   const { id } = useParams()
   const { user } = useAuth()
-  const navigate = useNavigate()
-  const location = useLocation()
+  const { cart, busy } = useCart()
   const [product, setProduct] = useState(null)
   const [more, setMore] = useState([])
   const [error, setError] = useState(null) // { notFound, message }
   const [quantity, setQuantity] = useState(1)
   const [reloadKey, setReloadKey] = useState(0)
   const [toast, setToast] = useToast()
+  const addToBasket = useAddToBasket(setToast)
 
   // runs again when we open another product from "More from ..."
   useEffect(() => {
@@ -84,13 +86,12 @@ function ProductPage() {
     setReloadKey((key) => key + 1)
   }
 
-  // Step 11 connects this to the basket. Until then guests log in first, customers get a note.
-  function handleAdd() {
-    if (!user) {
-      navigate('/login', { state: { from: location } })
-      return
+  async function handleAdd() {
+    const added = await addToBasket(product, quantity)
+    if (added) {
+      setToast(`Added ${quantity} × ${product.name} to your basket`)
+      setQuantity(1)
     }
-    setToast('The basket is added in Step 11')
   }
 
   if (error) {
@@ -111,13 +112,15 @@ function ProductPage() {
 
   if (!product) return <Spinner label="Loading product…" />
 
-  const soldOut = product.stock_quantity === 0
   const canBuy = !user || user.role === 'customer' // shop owners and admins only look
-  const canAdd = !soldOut && product.shop_is_open
+  const inBasket = cart.items.find((line) => line.product_id === product.id)?.quantity || 0
+  const canAddMore = product.stock_quantity - inBasket // the basket can never hold more than the stock
+  const canAdd = product.shop_is_open && canAddMore > 0
 
   let buttonText = `Add to basket · ${formatMoney(product.price * quantity, { decimals: true })}`
-  if (soldOut) buttonText = 'Sold out'
+  if (product.stock_quantity === 0) buttonText = 'Sold out'
   else if (!product.shop_is_open) buttonText = 'Shop is closed'
+  else if (canAddMore <= 0) buttonText = 'All in your basket'
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
@@ -158,11 +161,24 @@ function ProductPage() {
 
           {canBuy && (
             <div className="mt-6 flex gap-3">
-              <QuantityStepper value={quantity} max={product.stock_quantity} onChange={setQuantity} disabled={!canAdd} />
-              <Button className="flex-1" onClick={handleAdd} disabled={!canAdd}>
+              <QuantityStepper
+                value={quantity}
+                max={canAddMore}
+                onChange={setQuantity}
+                disabled={!canAdd || busy}
+              />
+              <Button className="flex-1" onClick={handleAdd} disabled={!canAdd || busy}>
                 {buttonText}
               </Button>
             </div>
+          )}
+          {inBasket > 0 && (
+            <p className="mt-3 text-sm text-muted">
+              {inBasket} in your basket ·{' '}
+              <Link to={`/shops/${product.shop_id}`} className="font-medium text-brand-dark underline">
+                View basket
+              </Link>
+            </p>
           )}
           {!product.shop_is_open && (
             <p className="mt-3 text-sm text-muted">{product.shop_name} is closed right now, so this can't be ordered yet.</p>

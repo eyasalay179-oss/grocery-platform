@@ -30,7 +30,7 @@ The project is built in small steps ([docs/BUILD_PROMPTS.md](docs/BUILD_PROMPTS.
 - [x] Step 10 – Shop page, product search and product details
 
 **Phase 4 – Basket**
-- [ ] Step 11 – Basket (one shop per basket)
+- [x] Step 11 – Basket (one shop per basket)
 
 **Phase 5 – Ordering**
 - [ ] Step 12 – Checkout and placing an order

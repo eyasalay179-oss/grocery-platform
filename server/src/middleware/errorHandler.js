@@ -11,12 +11,13 @@ function errorHandler(err, req, res, next) {
   // never send internal details (like SQL errors) to the client
   const message = status === 500 ? 'Something went wrong on the server' : err.message;
 
+  const body = { message };
   // field errors (from httpError) let the form show each message under its field
-  if (err.errors) {
-    return res.status(status).json({ message, errors: err.errors });
-  }
+  if (err.errors) body.errors = err.errors;
+  // a short code the client can act on, e.g. DIFFERENT_SHOP (never for 500, those may be SQL codes)
+  if (err.code && status !== 500) body.code = err.code;
 
-  res.status(status).json({ message });
+  res.status(status).json(body);
 }
 
 module.exports = errorHandler;

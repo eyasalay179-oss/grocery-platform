@@ -2,13 +2,16 @@ import { Link, useSearchParams } from 'react-router-dom'
 import Logo from './Logo'
 import { BagIcon, PinIcon, SearchIcon } from '../ui/icons'
 import { useAuth } from '../../context/AuthContext'
+import { useCart } from '../../context/CartContext'
 import { homeForRole } from '../../utils/roleHome'
 
 // Customer header (PDF page 23).
 // Guest -> Log in / Sign up. Customer -> My orders, basket, avatar.
 // Shop owner or admin -> one link back to their panel.
-function WebHeader({ cartCount = 0 }) {
+function WebHeader() {
   const { user } = useAuth()
+  const { cart } = useCart()
+  const cartCount = cart.item_count
   const [searchParams] = useSearchParams()
   const firstName = user?.full_name?.split(' ')[0]
   // the district chosen on the home page (it is kept in the URL)

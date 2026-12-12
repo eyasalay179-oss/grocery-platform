@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext'
+import { CartProvider } from './context/CartContext'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -11,7 +12,10 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       {/* AuthProvider wraps everything, so every page can use useAuth() */}
       <AuthProvider>
-        <App />
+        {/* CartProvider needs the logged-in user, so it sits inside AuthProvider */}
+        <CartProvider>
+          <App />
+        </CartProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
