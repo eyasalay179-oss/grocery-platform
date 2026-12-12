@@ -11,6 +11,11 @@ function errorHandler(err, req, res, next) {
   // never send internal details (like SQL errors) to the client
   const message = status === 500 ? 'Something went wrong on the server' : err.message;
 
+  // field errors (from httpError) let the form show each message under its field
+  if (err.errors) {
+    return res.status(status).json({ message, errors: err.errors });
+  }
+
   res.status(status).json({ message });
 }
 

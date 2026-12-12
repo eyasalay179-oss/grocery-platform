@@ -11,6 +11,9 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   decimalNumbers: true, // return DECIMAL columns (prices) as numbers, not strings
+  // MySQL 8 needs this to log in after a restart. Only safe on our own PC,
+  // so it is off for a remote database (that one uses TLS in deployment).
+  allowPublicKeyRetrieval: process.env.DB_HOST === 'localhost',
 });
 
 module.exports = pool;
