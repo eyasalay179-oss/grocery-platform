@@ -1,0 +1,261 @@
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import api, { getErrorMessage } from '../../services/api'
+import Button from '../../components/ui/Button'
+import ButtonLink from '../../components/ui/ButtonLink'
+import Chip from '../../components/ui/Chip'
+import ImageFrame from '../../components/ui/ImageFrame'
+import ProductCard from '../../components/ui/ProductCard'
+import Spinner from '../../components/ui/Spinner'
+import ErrorState from '../../components/ui/ErrorState'
+import EmptyState from '../../components/ui/EmptyState'
+import Toast from '../../components/ui/Toast'
+import { BagIcon, SearchIcon } from '../../components/ui/icons'
+import { useAuth } from '../../context/AuthContext'
+import useToast from '../../hooks/useToast'
+import { formatMoney } from '../../utils/formatMoney'
+import { imageUrl } from '../../utils/imageUrl'
+
+// small white box in the banner: Delivery / Minimum / Payment
+function InfoBox({ label, value }) {
+  return (
+    <div className="rounded-xl bg-white px-4 py-3">
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="text-lg font-semibold">{value}</dd>
+    </div>
+  )
+}
+
+// Shop page (PDF page 5).
+// The chosen category tab is kept in the URL (?category=2), so the product page can link to it.
+function ShopPage() {
+  const { id } = useParams()
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const categoryId = searchParams.get('category') || ''
+
+  const [shop, setShop] = useState(null)
+  const [categories, setCategories] = useState([])
+  const [shopError, setShopError] = useState(null) // { notFound, message }
+  const [searchText, setSearchText] = useState('') // what is typed in the box
+  const [search, setSearch] = useState('') // what we really search for (see the timer below)
+  const [products, setProducts] = useState([])
+  const [productsLoading, setProductsLoading] = useState(true)
+  const [productsError, setProductsError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
+  const [toast, setToast] = useToast()
+
+  // the shop and the categories for its tabs
+  useEffect(() => {
+    let ignore = false
+    api
+      .get(`/shops/${id}`)
+      .then((res) => {
+        if (ignore) return
+        setShop(res.data.shop)
+        setCategories(res.data.categories)
+        setShopError(null)
+        document.title = `${res.data.shop.name} · Komşu`
+      })
+      .catch((err) => {
+        if (!ignore) setShopError({ notFound: err.response?.status === 404, message: getErrorMessage(err) })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [id, reloadKey])
+
+  // search 0.3 s after the user stops typing, not once for every letter
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(searchText.trim()), 300)
+    return () => clearTimeout(timer) // a new letter cancels the old timer
+  }, [searchText])
+
+  // the products, again whenever the search or the tab changes
+  useEffect(() => {
+    let ignore = false // an answer for an older search is dropped
+    api
+      .get(`/shops/${id}/products`, {
+        params: { search: search || undefined, categoryId: categoryId || undefined },
+      })
+      .then((res) => {
+        if (ignore) return
+        setProducts(res.data.products)
+        setProductsError('')
+      })
+      .catch((err) => {
+        if (!ignore) setProductsError(getErrorMessage(err))
+      })
+      .finally(() => {
+        if (!ignore) setProductsLoading(false)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [id, search, categoryId, reloadKey])
+
+  function retry() {
+    setShopError(null)
+    setProductsError('')
+    setProductsLoading(true)
+    setReloadKey((key) => key + 1)
+  }
+
+  // replace: switching tabs should not fill up the Back button history
+  function chooseCategory(value) {
+    setSearchParams(value ? { category: value } : {}, { replace: true })
+  }
+
+  function clearFilters() {
+    setSearchText('')
+    setSearch('')
+    chooseCategory('')
+  }
+
+  // Step 11 connects this to the basket. Until then guests log in first, customers get a note.
+  function handleAdd() {
+    if (!user) {
+      navigate('/login', { state: { from: location } })
+      return
+    }
+    setToast('The basket is added in Step 11')
+  }
+
+  if (shopError) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-10">
+        {shopError.notFound ? (
+          <EmptyState
+            title="Shop not found"
+            text="This shop does not exist or is not on Komşu right now."
+            action={<ButtonLink to="/" variant="outline">See all shops</ButtonLink>}
+          />
+        ) : (
+          <ErrorState message={shopError.message} onRetry={retry} />
+        )}
+      </div>
+    )
+  }
+
+  if (!shop) return <Spinner label="Loading shop…" />
+
+  // shop owners and admins can look, but only customers (or guests who log in) can order
+  const canBuy = !user || user.role === 'customer'
+
+  function renderProducts() {
+    if (productsLoading) return <Spinner label="Loading products…" />
+    if (productsError) return <ErrorState message={productsError} onRetry={retry} />
+    if (products.length === 0) {
+      if (search || categoryId) {
+        return (
+          <EmptyState
+            title="No products found"
+            text={search ? `Nothing matches "${search}" here.` : 'No products in this category.'}
+            action={<Button variant="outline" onClick={clearFilters}>Show all products</Button>}
+          />
+        )
+      }
+      return <EmptyState title="No products yet" text="This shop has not added any products." />
+    }
+    return (
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+        {products.map((product) => (
+          <li key={product.id}>
+            <ProductCard product={product} onAdd={canBuy ? handleAdd : undefined} canAdd={shop.is_open} />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-6">
+      <section className="flex flex-col gap-5 rounded-2xl bg-brand-soft p-5 sm:p-8 md:flex-row md:items-center">
+        <ImageFrame src={imageUrl(shop.logo_url)} icon="store" bg="bg-white" className="h-24 w-24 shrink-0" />
+        <div className="min-w-0 flex-1">
+          {shop.is_open ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-success">
+              <span className="h-1.5 w-1.5 rounded-full bg-success" />
+              Open now
+            </span>
+          ) : (
+            <span className="inline-flex rounded-full bg-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-700">
+              Closed
+            </span>
+          )}
+          <h1 className="mt-2 text-[28px] font-semibold tracking-tight">{shop.name}</h1>
+          <p className="text-muted">
+            {shop.district}, {shop.address}
+          </p>
+          {shop.description && <p className="mt-1 text-sm text-muted">{shop.description}</p>}
+        </div>
+        <dl className="grid grid-cols-3 gap-3">
+          <InfoBox label="Delivery" value={shop.delivery_fee === 0 ? 'Free' : formatMoney(shop.delivery_fee)} />
+          <InfoBox label="Minimum" value={formatMoney(shop.min_order_amount)} />
+          <InfoBox label="Payment" value="Cash" />
+        </dl>
+      </section>
+
+      {!shop.is_open && (
+        <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          This shop is closed right now. You can look around, but ordering is paused until it opens again.
+        </p>
+      )}
+
+      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_300px]">
+        <div className="min-w-0">
+          <div className="relative">
+            <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
+            <input
+              type="search"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              maxLength={100}
+              placeholder="Search milk, bread, apples…"
+              aria-label={`Search products in ${shop.name}`}
+              className="h-12 w-full rounded-xl bg-soft pl-12 pr-4 outline-none focus:ring-2 focus:ring-brand/30"
+            />
+          </div>
+
+          {categories.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Chip active={!categoryId} onClick={() => chooseCategory('')}>
+                All
+              </Chip>
+              {categories.map((category) => (
+                <Chip
+                  key={category.id}
+                  active={categoryId === String(category.id)}
+                  onClick={() => chooseCategory(String(category.id))}
+                >
+                  {category.name}
+                </Chip>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-5">{renderProducts()}</div>
+        </div>
+
+        {/* placeholder: the real basket is built in Step 11 */}
+        <aside className="hidden lg:block">
+          <div className="sticky top-4 rounded-xl border border-line bg-white p-5">
+            <h2 className="text-xl font-semibold">My basket</h2>
+            <div className="flex flex-col items-center py-10 text-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-soft text-gray-400">
+                <BagIcon className="h-7 w-7" />
+              </span>
+              <p className="mt-3 text-sm text-muted">Tap + on a product to add it.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <Toast message={toast} />
+    </div>
+  )
+}
+
+export default ShopPage

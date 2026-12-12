@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import api, { getErrorMessage } from '../../services/api'
 import Button from '../../components/ui/Button'
+import Chip from '../../components/ui/Chip'
 import ImageFrame from '../../components/ui/ImageFrame'
 import Spinner from '../../components/ui/Spinner'
 import ErrorState from '../../components/ui/ErrorState'
@@ -210,17 +211,9 @@ function HomePage() {
             </div>
             <div className="flex flex-wrap gap-2">
               {FILTERS.map((f) => (
-                <button
-                  key={f.value}
-                  type="button"
-                  aria-pressed={filter === f.value}
-                  onClick={() => setFilter(f.value)}
-                  className={`h-11 rounded-lg px-4 text-sm font-semibold transition-colors ${
-                    filter === f.value ? 'bg-ink text-white' : 'bg-soft text-ink hover:bg-line'
-                  }`}
-                >
+                <Chip key={f.value} active={filter === f.value} onClick={() => setFilter(f.value)}>
                   {f.label}
-                </button>
+                </Chip>
               ))}
             </div>
           </div>
@@ -255,7 +248,7 @@ function ShopCard({ shop }) {
     >
       <div className="relative flex h-36 items-center justify-center bg-soft text-gray-400">
         {shop.logo_url ? (
-          <ImageFrame src={imageUrl(shop.logo_url)} icon="store" className="h-20 w-20" />
+          <ImageFrame src={imageUrl(shop.logo_url)} icon="store" bg="bg-white" className="h-20 w-20" />
         ) : (
           <StoreIcon className="h-9 w-9" />
         )}

@@ -75,6 +75,22 @@ export function UploadIcon({ className }) {
   )
 }
 
+export function PlusIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M12 5v14M5 12h14" />
+    </Svg>
+  )
+}
+
+export function MinusIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M5 12h14" />
+    </Svg>
+  )
+}
+
 export function SearchIcon({ className }) {
   return (
     <Svg className={className}>

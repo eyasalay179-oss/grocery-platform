@@ -18,6 +18,43 @@ async function findById(db, id) {
   return rows[0];
 }
 
+// In LIKE, % and _ are wildcards. A backslash in front makes them normal characters,
+// so searching "50%" really looks for "50%".
+function escapeLike(text) {
+  return text.replace(/[\\%_]/g, '\\$&');
+}
+
+// Products customers can see in one shop, with an optional search and category.
+// Sorted by category name, so products of the same category stay together.
+async function findVisibleByShop(db, shopId, { search, categoryId }) {
+  let sql = `SELECT ${COLUMNS} ${FROM} WHERE p.shop_id = ? AND p.is_available = TRUE`;
+  const params = [shopId];
+  if (search) {
+    sql += ' AND p.name LIKE ?';
+    params.push(`%${escapeLike(search)}%`);
+  }
+  if (categoryId) {
+    sql += ' AND p.category_id = ?';
+    params.push(categoryId);
+  }
+  sql += ' ORDER BY c.name, p.name';
+
+  const [rows] = await db.query(sql, params);
+  return rows;
+}
+
+// One product for its details page: visible, and its shop is approved.
+// Also brings the shop name and whether the shop is open.
+async function findVisibleById(db, id) {
+  const [rows] = await db.query(
+    `SELECT ${COLUMNS}, s.name AS shop_name, s.is_open AS shop_is_open
+     ${FROM} JOIN shops s ON s.id = p.shop_id
+     WHERE p.id = ? AND p.is_available = TRUE AND s.status = 'approved'`,
+    [id]
+  );
+  return rows[0];
+}
+
 async function create(db, shopId, product) {
   const [result] = await db.query(
     `INSERT INTO products
@@ -53,4 +90,13 @@ async function remove(db, id) {
   await db.query('DELETE FROM products WHERE id = ?', [id]);
 }
 
-module.exports = { findByShop, findById, create, update, updateAvailability, remove };
+module.exports = {
+  findByShop,
+  findById,
+  findVisibleByShop,
+  findVisibleById,
+  create,
+  update,
+  updateAvailability,
+  remove,
+};

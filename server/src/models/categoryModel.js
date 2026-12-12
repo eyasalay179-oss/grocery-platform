@@ -12,6 +12,19 @@ async function findAllWithCounts(db) {
   return rows;
 }
 
+// categories with at least one visible product in this shop (the tabs on the shop page)
+async function findUsedByShop(db, shopId) {
+  const [rows] = await db.query(
+    `SELECT DISTINCT c.id, c.name
+     FROM categories c
+     JOIN products p ON p.category_id = c.id
+     WHERE p.shop_id = ? AND p.is_available = TRUE
+     ORDER BY c.name`,
+    [shopId]
+  );
+  return rows;
+}
+
 async function findById(db, id) {
   const [rows] = await db.query('SELECT id, name FROM categories WHERE id = ?', [id]);
   return rows[0];
@@ -35,4 +48,4 @@ async function remove(db, id) {
   await db.query('DELETE FROM categories WHERE id = ?', [id]);
 }
 
-module.exports = { findAllWithCounts, findById, countProducts, create, rename, remove };
+module.exports = { findAllWithCounts, findUsedByShop, findById, countProducts, create, rename, remove };

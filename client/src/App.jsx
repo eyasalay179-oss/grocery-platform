@@ -6,6 +6,8 @@ import ProtectedRoute from './routes/ProtectedRoute'
 import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import HomePage from './pages/customer/HomePage'
+import ShopPage from './pages/customer/ShopPage'
+import ProductPage from './pages/customer/ProductPage'
 import ProfilePage from './pages/customer/ProfilePage'
 import ShopApplicationsPage from './pages/admin/ShopApplicationsPage'
 import CategoriesPage from './pages/admin/CategoriesPage'
@@ -28,8 +30,8 @@ function App() {
       <Route element={<CustomerLayout />}>
         {/* public: guests can open these */}
         <Route path="/" element={<HomePage />} />
-        <Route path="/shops/:id" element={<PlaceholderPage title="Shop" step={10} />} />
-        <Route path="/products/:id" element={<PlaceholderPage title="Product details" step={10} />} />
+        <Route path="/shops/:id" element={<ShopPage />} />
+        <Route path="/products/:id" element={<ProductPage />} />
 
         {/* customers only */}
         <Route element={<ProtectedRoute roles={['customer']} />}>

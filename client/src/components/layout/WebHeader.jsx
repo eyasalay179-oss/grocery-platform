@@ -24,7 +24,7 @@ function WebHeader({ cartCount = 0 }) {
           {district}
         </span>
 
-        {/* search does nothing yet; it gets wired up with the shop pages */}
+        {/* not connected yet: searching products happens inside a shop, on the shop page (FR-10) */}
         <div className="relative hidden flex-1 md:block">
           <SearchIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input

@@ -58,6 +58,16 @@ async function findApproved(db, district) {
   return rows;
 }
 
+// one shop for its public page, only if it is approved
+async function findApprovedById(db, id) {
+  const [rows] = await db.query(
+    `SELECT id, name, description, address, district, logo_url, delivery_fee, min_order_amount, is_open
+     FROM shops WHERE id = ? AND status = 'approved'`,
+    [id]
+  );
+  return rows[0];
+}
+
 // shop columns + the owner's details, for the admin pages
 const ADMIN_COLUMNS = `
   s.id, s.name, s.description, s.address, s.district, s.phone, s.logo_url,
@@ -102,6 +112,7 @@ module.exports = {
   updateProfile,
   updateOpen,
   findApproved,
+  findApprovedById,
   findAllForAdmin,
   findByIdForAdmin,
   updateStatus,

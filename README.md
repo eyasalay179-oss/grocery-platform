@@ -27,7 +27,7 @@ The project is built in small steps ([docs/BUILD_PROMPTS.md](docs/BUILD_PROMPTS.
 
 **Phase 3 – Browsing**
 - [x] Step 9 – Home page with the shop list and district filter
-- [ ] Step 10 – Shop page, product search and product details
+- [x] Step 10 – Shop page, product search and product details
 
 **Phase 4 – Basket**
 - [ ] Step 11 – Basket (one shop per basket)

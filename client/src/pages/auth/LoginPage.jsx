@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import AuthLayout from '../../components/layout/AuthLayout'
 import Input from '../../components/ui/Input'
 import Button from '../../components/ui/Button'
@@ -12,6 +12,7 @@ import { homeForRole } from '../../utils/roleHome'
 function LoginPage() {
   const { user, login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -20,6 +21,12 @@ function LoginPage() {
   useEffect(() => {
     document.title = 'Log in · Komşu'
   }, [])
+
+  // a customer sent here by "+" on a shop page goes back to that page afterwards
+  function nextPage(role) {
+    const from = location.state?.from
+    return role === 'customer' && from ? from : homeForRole(role)
+  }
 
   async function handleSubmit(e) {
     e.preventDefault() // stop the browser from reloading the page
@@ -32,7 +39,7 @@ function LoginPage() {
     setSubmitting(true)
     try {
       const loggedInUser = await login(email, password)
-      navigate(homeForRole(loggedInUser.role), { replace: true })
+      navigate(nextPage(loggedInUser.role), { replace: true })
     } catch (err) {
       // 401 wrong email/password, 403 suspended, or the server is down
       setError(getErrorMessage(err))
@@ -41,7 +48,7 @@ function LoginPage() {
   }
 
   // already logged in -> no need to see this page
-  if (user) return <Navigate to={homeForRole(user.role)} replace />
+  if (user) return <Navigate to={nextPage(user.role)} replace />
 
   return (
     <AuthLayout aside={<LoginAside />}>
