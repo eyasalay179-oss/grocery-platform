@@ -1,14 +1,15 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import Logo from './Logo'
+import { useAuth } from '../../context/AuthContext'
 
 // Shared side menu for the shop panel and the admin panel (PDF pages 24 and 25).
 // On screens under 768px (md) the menu moves to the top and the links scroll sideways.
 function SideLayout({ panelName, homePath, links, bottomCard }) {
   const navigate = useNavigate()
+  const { logout } = useAuth()
 
   function handleLogout() {
-    // real logout comes with AuthContext in Step 4
-    localStorage.removeItem('token')
+    logout()
     navigate('/login')
   }
 

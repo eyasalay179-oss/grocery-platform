@@ -57,6 +57,14 @@ export function PinIcon({ className }) {
   )
 }
 
+export function CheckIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </Svg>
+  )
+}
+
 export function SearchIcon({ className }) {
   return (
     <Svg className={className}>

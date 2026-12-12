@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom'
 import Logo from './Logo'
 import { BagIcon, PinIcon, SearchIcon } from '../ui/icons'
+import { useAuth } from '../../context/AuthContext'
+import { homeForRole } from '../../utils/roleHome'
 
 // Customer header (PDF page 23).
-// user = null -> guest (Log in / Sign up). user = { full_name } -> customer links.
-// For now nobody is logged in; Step 4 will pass the real user from AuthContext.
-function WebHeader({ user = null, cartCount = 0, district = 'Başakşehir' }) {
+// Guest -> Log in / Sign up. Customer -> My orders, basket, avatar.
+// Shop owner or admin -> one link back to their panel.
+function WebHeader({ cartCount = 0, district = 'Başakşehir' }) {
+  const { user } = useAuth()
   const firstName = user?.full_name?.split(' ')[0]
 
   return (
@@ -30,7 +33,12 @@ function WebHeader({ user = null, cartCount = 0, district = 'Başakşehir' }) {
         </div>
 
         <nav className="ml-auto flex items-center gap-2">
-          {user ? (
+          {user && user.role !== 'customer' && (
+            <Link to={homeForRole(user.role)} className="rounded-lg bg-ink px-3 py-2 text-sm font-semibold text-white hover:bg-ink/90">
+              {user.role === 'admin' ? 'Admin panel' : 'Shop panel'}
+            </Link>
+          )}
+          {user?.role === 'customer' && (
             <>
               <Link to="/orders" className="hidden rounded-lg px-3 py-2 text-sm font-medium hover:bg-soft sm:block">
                 My orders
@@ -50,7 +58,8 @@ function WebHeader({ user = null, cartCount = 0, district = 'Başakşehir' }) {
                 <span className="hidden text-sm font-medium sm:block">{firstName}</span>
               </Link>
             </>
-          ) : (
+          )}
+          {!user && (
             <>
               <Link to="/login" className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-soft">
                 Log in

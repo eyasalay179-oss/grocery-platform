@@ -2,47 +2,60 @@ import { Route, Routes } from 'react-router-dom'
 import CustomerLayout from './components/layout/CustomerLayout'
 import OwnerLayout from './components/layout/OwnerLayout'
 import AdminLayout from './components/layout/AdminLayout'
+import ProtectedRoute from './routes/ProtectedRoute'
+import LoginPage from './pages/auth/LoginPage'
+import RegisterPage from './pages/auth/RegisterPage'
 import HomePage from './pages/customer/HomePage'
+import ProfilePage from './pages/customer/ProfilePage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 // All routes from CLAUDE.md section 12.
-// Pages are placeholders until their build step. ProtectedRoute (roles) is added in Step 4.
+// ProtectedRoute in front of a group = only those roles can open those pages.
 function App() {
   return (
     <Routes>
       {/* login and sign up have their own full-page layout, no header */}
-      <Route path="/login" element={<PlaceholderPage title="Log in" step={4} />} />
-      <Route path="/register" element={<PlaceholderPage title="Sign up" step={4} />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
 
-      {/* customer and public pages, with the WebHeader */}
+      {/* pages with the WebHeader */}
       <Route element={<CustomerLayout />}>
+        {/* public: guests can open these */}
         <Route path="/" element={<HomePage />} />
         <Route path="/shops/:id" element={<PlaceholderPage title="Shop" step={10} />} />
         <Route path="/products/:id" element={<PlaceholderPage title="Product details" step={10} />} />
-        <Route path="/checkout" element={<PlaceholderPage title="Checkout" step={12} />} />
-        <Route path="/orders" element={<PlaceholderPage title="My orders" step={13} />} />
-        <Route path="/orders/:id" element={<PlaceholderPage title="Order details" step={13} />} />
-        <Route path="/profile" element={<PlaceholderPage title="Personal info" step={16} />} />
+
+        {/* customers only */}
+        <Route element={<ProtectedRoute roles={['customer']} />}>
+          <Route path="/checkout" element={<PlaceholderPage title="Checkout" step={12} />} />
+          <Route path="/orders" element={<PlaceholderPage title="My orders" step={13} />} />
+          <Route path="/orders/:id" element={<PlaceholderPage title="Order details" step={13} />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
       </Route>
 
       {/* shop owner panel */}
-      <Route path="/shop" element={<OwnerLayout />}>
-        <Route index element={<PlaceholderPage title="Overview" step={14} />} />
-        <Route path="orders" element={<PlaceholderPage title="Today's orders" step={14} />} />
-        <Route path="products" element={<PlaceholderPage title="Products" step={7} />} />
-        <Route path="products/new" element={<PlaceholderPage title="Add product" step={7} />} />
-        <Route path="products/:id/edit" element={<PlaceholderPage title="Edit product" step={7} />} />
-        <Route path="profile" element={<PlaceholderPage title="Shop profile" step={8} />} />
+      <Route element={<ProtectedRoute roles={['shop_owner']} />}>
+        <Route path="/shop" element={<OwnerLayout />}>
+          <Route index element={<PlaceholderPage title="Overview" step={14} />} />
+          <Route path="orders" element={<PlaceholderPage title="Today's orders" step={14} />} />
+          <Route path="products" element={<PlaceholderPage title="Products" step={7} />} />
+          <Route path="products/new" element={<PlaceholderPage title="Add product" step={7} />} />
+          <Route path="products/:id/edit" element={<PlaceholderPage title="Edit product" step={7} />} />
+          <Route path="profile" element={<PlaceholderPage title="Shop profile" step={8} />} />
+        </Route>
       </Route>
 
       {/* admin panel */}
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<PlaceholderPage title="Overview" step={15} />} />
-        <Route path="shops" element={<PlaceholderPage title="Shop applications" step={6} />} />
-        <Route path="users" element={<PlaceholderPage title="Users" step={15} />} />
-        <Route path="categories" element={<PlaceholderPage title="Categories" step={6} />} />
-        <Route path="orders" element={<PlaceholderPage title="All orders" step={15} />} />
+      <Route element={<ProtectedRoute roles={['admin']} />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<PlaceholderPage title="Overview" step={15} />} />
+          <Route path="shops" element={<PlaceholderPage title="Shop applications" step={6} />} />
+          <Route path="users" element={<PlaceholderPage title="Users" step={15} />} />
+          <Route path="categories" element={<PlaceholderPage title="Categories" step={6} />} />
+          <Route path="orders" element={<PlaceholderPage title="All orders" step={15} />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
