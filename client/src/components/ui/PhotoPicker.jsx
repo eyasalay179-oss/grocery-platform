@@ -3,10 +3,7 @@ import Button from './Button'
 import ImageFrame from './ImageFrame'
 import { UploadIcon } from './icons'
 import { buttonClass } from './buttonStyles'
-
-// same rules as the server, so the owner sees a problem before anything is uploaded
-const TYPES = ['image/jpeg', 'image/png', 'image/webp']
-const MAX_SIZE = 2 * 1024 * 1024 // 2 MB
+import { checkImageFile, IMAGE_ACCEPT } from '../../utils/imageFile'
 
 // Photo box (PDF page 16). imageSrc = the photo to show (a new preview or the saved one), or null.
 // Click or drag a file in; onSelect gets the File, onRemove clears the photo.
@@ -16,14 +13,9 @@ function PhotoPicker({ imageSrc, onSelect, onRemove, error }) {
 
   function pick(file) {
     if (!file) return
-    if (!TYPES.includes(file.type)) {
-      setLocalError('Use a JPG, PNG or WEBP image')
-    } else if (file.size > MAX_SIZE) {
-      setLocalError('The photo must be 2 MB or smaller')
-    } else {
-      setLocalError('')
-      onSelect(file)
-    }
+    const problem = checkImageFile(file)
+    setLocalError(problem)
+    if (!problem) onSelect(file)
   }
 
   function handleInput(e) {
@@ -39,7 +31,7 @@ function PhotoPicker({ imageSrc, onSelect, onRemove, error }) {
 
   // the real file input is hidden inside a <label>: clicking the label opens the file window
   const fileInput = (
-    <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={handleInput} />
+    <input type="file" accept={IMAGE_ACCEPT} className="sr-only" onChange={handleInput} />
   )
 
   return (

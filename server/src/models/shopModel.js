@@ -20,6 +20,24 @@ async function findByOwnerId(db, ownerId) {
   return rows[0];
 }
 
+// the fields the owner can change on the Shop profile page
+async function updateProfile(db, id, shop) {
+  await db.query(
+    `UPDATE shops
+     SET name = ?, district = ?, phone = ?, address = ?, description = ?,
+         delivery_fee = ?, min_order_amount = ?, logo_url = ?
+     WHERE id = ?`,
+    [
+      shop.name, shop.district, shop.phone, shop.address, shop.description,
+      shop.deliveryFee, shop.minOrderAmount, shop.logoUrl, id,
+    ]
+  );
+}
+
+async function updateOpen(db, id, isOpen) {
+  await db.query('UPDATE shops SET is_open = ? WHERE id = ?', [isOpen, id]);
+}
+
 // shop columns + the owner's details, for the admin pages
 const ADMIN_COLUMNS = `
   s.id, s.name, s.description, s.address, s.district, s.phone, s.logo_url,
@@ -58,4 +76,12 @@ async function updateStatus(db, id, fromStatus, toStatus, reason) {
   return result.affectedRows === 1;
 }
 
-module.exports = { create, findByOwnerId, findAllForAdmin, findByIdForAdmin, updateStatus };
+module.exports = {
+  create,
+  findByOwnerId,
+  updateProfile,
+  updateOpen,
+  findAllForAdmin,
+  findByIdForAdmin,
+  updateStatus,
+};

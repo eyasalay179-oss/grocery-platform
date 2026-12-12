@@ -23,7 +23,7 @@ The project is built in small steps ([docs/BUILD_PROMPTS.md](docs/BUILD_PROMPTS.
 **Phase 2 – Admin and shop setup**
 - [x] Step 6 – Shop applications and categories (admin)
 - [x] Step 7 – Products with image upload (shop owner)
-- [ ] Step 8 – Shop profile and approval status (shop owner)
+- [x] Step 8 – Shop profile and approval status (shop owner)
 
 **Phase 3 – Browsing**
 - [ ] Step 9 – Home page with the shop list and district filter

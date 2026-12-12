@@ -1,21 +1,15 @@
 const pool = require('../config/db');
 const productModel = require('../models/productModel');
-const shopModel = require('../models/shopModel');
 const categoryModel = require('../models/categoryModel');
 const { deleteImage } = require('./imageService');
+const { getMyShop } = require('./myShopService');
 const httpError = require('../utils/httpError');
 
 // Business rules for a shop owner's own products.
 
-async function getOwnShop(ownerId) {
-  const shop = await shopModel.findByOwnerId(pool, ownerId);
-  if (!shop) throw httpError(404, 'You do not have a shop yet');
-  return shop;
-}
-
 // ownership check: the product must belong to the logged-in owner's shop
 async function getOwnProduct(ownerId, productId) {
-  const shop = await getOwnShop(ownerId);
+  const shop = await getMyShop(ownerId);
   const product = await productModel.findById(pool, productId);
   if (!product) throw httpError(404, 'Product not found');
   if (product.shop_id !== shop.id) throw httpError(403, 'This product belongs to another shop');
@@ -30,12 +24,12 @@ async function checkCategory(categoryId) {
 }
 
 async function list(ownerId) {
-  const shop = await getOwnShop(ownerId);
+  const shop = await getMyShop(ownerId);
   return productModel.findByShop(pool, shop.id);
 }
 
 async function create(ownerId, data, file) {
-  const shop = await getOwnShop(ownerId);
+  const shop = await getMyShop(ownerId);
   await checkCategory(data.categoryId);
 
   const id = await productModel.create(pool, shop.id, { ...data, imageUrl: file ? file.url : null });

@@ -2,29 +2,14 @@ const myProductService = require('../services/myProductService');
 const { discardUpload } = require('../services/imageService');
 const httpError = require('../utils/httpError');
 const { isValidId } = require('../utils/validators');
-
-// A form with a file (multipart) sends every field as text, e.g. price "39.50" and isAvailable "true".
-// These helpers turn the text into real values.
-function text(value) {
-  return typeof value === 'string' ? value.trim() : '';
-}
-
-// null = the field was left empty
-function toNumber(value) {
-  if (value === undefined || value === null || String(value).trim() === '') return null;
-  return Number(value);
-}
-
-function toBoolean(value) {
-  return value === true || value === 'true';
-}
+const { toText, toNumber, toBoolean } = require('../utils/formValues');
 
 // checks all product fields at once, so the form can show every error under its field
 function readProduct(body = {}) {
   const errors = {};
-  const name = text(body.name);
-  const unit = text(body.unit);
-  const description = text(body.description);
+  const name = toText(body.name);
+  const unit = toText(body.unit);
+  const description = toText(body.description);
   let price = toNumber(body.price);
   const stock = toNumber(body.stockQuantity);
 

@@ -11,6 +11,7 @@ import ShopApplicationsPage from './pages/admin/ShopApplicationsPage'
 import CategoriesPage from './pages/admin/CategoriesPage'
 import ProductsPage from './pages/shop/ProductsPage'
 import ProductFormPage from './pages/shop/ProductFormPage'
+import ShopProfilePage from './pages/shop/ShopProfilePage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import NotFoundPage from './pages/NotFoundPage'
 
@@ -47,7 +48,7 @@ function App() {
           <Route path="products" element={<ProductsPage />} />
           <Route path="products/new" element={<ProductFormPage />} />
           <Route path="products/:id/edit" element={<ProductFormPage />} />
-          <Route path="profile" element={<PlaceholderPage title="Shop profile" step={8} />} />
+          <Route path="profile" element={<ShopProfilePage />} />
         </Route>
       </Route>
 
