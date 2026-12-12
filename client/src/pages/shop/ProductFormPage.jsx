@@ -146,7 +146,7 @@ function ProductFormPage() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]"
+        className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]"
       >
         <div className="space-y-6">
           <Card title="Basic info">

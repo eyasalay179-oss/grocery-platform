@@ -54,6 +54,7 @@ function ProductPage() {
   // runs again when we open another product from "More from ..."
   useEffect(() => {
     let ignore = false
+    document.title = 'Product · Komşu' // until the product's name arrives (and if it never does)
     api
       .get(`/products/${id}`)
       .then((res) => {
@@ -144,7 +145,7 @@ function ProductPage() {
         </ol>
       </nav>
 
-      <div className="mt-5 grid gap-8 lg:grid-cols-2 lg:gap-12">
+      <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
         <ImageFrame src={imageUrl(product.image_url)} alt={product.name} className="aspect-[4/3] w-full" />
 
         <div>

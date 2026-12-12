@@ -51,6 +51,7 @@ function OrderDetailsPage() {
 
   useEffect(() => {
     let ignore = false
+    document.title = 'Order details · Komşu' // until the order arrives (and if it never does)
     api
       .get(`/orders/${id}`)
       .then((res) => {
@@ -144,7 +145,8 @@ function OrderDetailsPage() {
         <StatusBadge status={order.status} />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
+      {/* minmax(0, 1fr) and grid-cols-1 let a column shrink, so long text can't widen the page */}
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <Card title="Order status">
           {closed && (
             <div className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4">
@@ -180,11 +182,12 @@ function OrderDetailsPage() {
           <Card title="Items">
             <ul className="space-y-2 text-sm">
               {order.items.map((item) => (
+                // min-w-0: the name may wrap; shrink-0: the amount always stays whole
                 <li key={item.id} className="flex justify-between gap-3">
-                  <span>
+                  <span className="min-w-0">
                     {item.quantity} × {item.product_name}
                   </span>
-                  <span>{money(item.line_total)}</span>
+                  <span className="shrink-0">{money(item.line_total)}</span>
                 </li>
               ))}
             </ul>

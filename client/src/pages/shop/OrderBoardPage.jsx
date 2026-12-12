@@ -160,8 +160,9 @@ function OrderBoardPage() {
         <Tile label="Cash to collect" value={formatMoney(cashToCollect)} tone="dark" />
       </div>
 
-      {/* 1 column on phones, 2 on tablets, 4 on wide screens */}
-      <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4 xl:items-start">
+      {/* 1 column on phones and small tablets, 2 from 1024px, 4 on wide screens.
+          (At 768px the side menu leaves too little room for two columns of cards.) */}
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4 xl:items-start">
         {COLUMNS.map((column) => {
           const list = shown.filter((order) => column.statuses.includes(order.status))
           return (

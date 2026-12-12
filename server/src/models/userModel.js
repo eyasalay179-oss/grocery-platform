@@ -50,6 +50,21 @@ async function updateStatus(db, id, status) {
   await db.query('UPDATE users SET status = ? WHERE id = ?', [status, id]);
 }
 
+// The whole row, with password_hash. Only for checking the current password:
+// what goes back to the client always comes from findById.
+async function findByIdWithPassword(db, id) {
+  const [rows] = await db.query('SELECT * FROM users WHERE id = ?', [id]);
+  return rows[0];
+}
+
+async function updateProfile(db, id, { fullName, email, phone }) {
+  await db.query('UPDATE users SET full_name = ?, email = ?, phone = ? WHERE id = ?', [fullName, email, phone, id]);
+}
+
+async function updatePassword(db, id, passwordHash) {
+  await db.query('UPDATE users SET password_hash = ? WHERE id = ?', [passwordHash, id]);
+}
+
 // How many accounts there are, in total and per role (admin overview).
 // SUM(condition) counts the rows where the condition is true (true = 1, false = 0).
 async function countByRole(db) {
@@ -63,4 +78,14 @@ async function countByRole(db) {
   return rows[0];
 }
 
-module.exports = { findByEmail, findById, create, findAllForAdmin, updateStatus, countByRole };
+module.exports = {
+  findByEmail,
+  findById,
+  create,
+  findAllForAdmin,
+  updateStatus,
+  findByIdWithPassword,
+  updateProfile,
+  updatePassword,
+  countByRole,
+};

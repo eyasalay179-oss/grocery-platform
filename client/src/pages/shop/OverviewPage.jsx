@@ -117,7 +117,8 @@ function OverviewPage() {
           <Tile label="Sales today" value={formatMoney(stats.sales_today)} note="cash collected" />
         </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
+        {/* minmax(0, 1fr) and grid-cols-1 let a column shrink, so long names can't widen the page */}
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
           <Panel title="Recent orders" linkTo="/shop/orders" linkText="Open order board">
             {recent.length === 0 ? (
               <p className="px-5 py-8 text-center text-sm text-muted">No orders yet.</p>

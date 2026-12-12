@@ -134,7 +134,12 @@ function CheckoutPage() {
       </Link>
       <h1 className="mt-2 text-[28px] font-semibold tracking-tight">Checkout</h1>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
+      {/* minmax(0, 1fr) and grid-cols-1 let a column shrink, so long product names can't widen the page */}
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start"
+      >
         <div className="space-y-6">
           <Card title="1. Delivery details">
             <Textarea
@@ -213,11 +218,12 @@ function CheckoutPage() {
           <ul className="space-y-2 border-b border-line py-4 text-sm">
             {items.map((item) => (
               <li key={item.id}>
+                {/* min-w-0: the name may wrap; shrink-0: the amount always stays whole */}
                 <div className="flex justify-between gap-3">
-                  <span>
+                  <span className="min-w-0">
                     {item.quantity} × {item.name}, {item.unit}
                   </span>
-                  <span>{money(item.line_total)}</span>
+                  <span className="shrink-0">{money(item.line_total)}</span>
                 </div>
                 {item.problem && <p className="text-xs text-danger">{item.problem}</p>}
               </li>

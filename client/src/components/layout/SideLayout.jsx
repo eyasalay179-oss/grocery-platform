@@ -62,7 +62,8 @@ function SideLayout({ panelName, homePath, links, bottomCard, outletContext }) {
         </div>
       </aside>
 
-      <main className="flex-1 p-4 md:p-8">
+      {/* min-w-0: the page may be narrower than a wide table inside it, so the table scrolls in its own card */}
+      <main className="min-w-0 flex-1 p-4 md:p-8">
         <Outlet context={outletContext} />
       </main>
     </div>

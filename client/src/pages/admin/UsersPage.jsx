@@ -128,8 +128,8 @@ function UsersPage() {
                     </div>
                   </div>
                 </td>
-                <td className="px-5 py-3 text-gray-600">{ROLE_LABELS[user.role]}</td>
-                <td className="px-5 py-3 text-gray-600">{formatDay(user.created_at)}</td>
+                <td className="whitespace-nowrap px-5 py-3 text-gray-600">{ROLE_LABELS[user.role]}</td>
+                <td className="whitespace-nowrap px-5 py-3 text-gray-600">{formatDay(user.created_at)}</td>
                 <td className="px-5 py-3">
                   <StatusBadge type="user" status={user.status} />
                 </td>

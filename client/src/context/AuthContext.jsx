@@ -53,8 +53,13 @@ export function AuthProvider({ children }) {
     setUser(null)
   }
 
+  // the profile page calls this after saving, so the header shows the new name right away
+  function updateUser(newUser) {
+    setUser(newUser)
+  }
+
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, token, loading, login, register, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   )

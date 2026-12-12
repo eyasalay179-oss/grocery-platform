@@ -7,6 +7,7 @@ const pool = require('./src/config/db');
 const errorHandler = require('./src/middleware/errorHandler');
 const { UPLOADS_DIR } = require('./src/services/imageService');
 const authRoutes = require('./src/routes/auth');
+const userRoutes = require('./src/routes/users');
 const categoryRoutes = require('./src/routes/categories');
 const adminRoutes = require('./src/routes/admin');
 const myShopRoutes = require('./src/routes/myShop');
@@ -42,6 +43,7 @@ app.get('/api/health', async (req, res, next) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/my-shop', myShopRoutes);

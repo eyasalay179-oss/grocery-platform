@@ -117,7 +117,7 @@ function AllOrdersPage() {
               <tr key={order.id}>
                 <td className="px-5 py-3.5 font-semibold">#{order.id}</td>
                 <td className="px-5 py-3.5">{order.shop_name}</td>
-                <td className="px-5 py-3.5 text-gray-600">{shortName(order.customer_name)}</td>
+                <td className="whitespace-nowrap px-5 py-3.5 text-gray-600">{shortName(order.customer_name)}</td>
                 <td className="whitespace-nowrap px-5 py-3.5 text-gray-600">
                   {/* one day: the time is enough. All dates: show the day too. */}
                   {date ? formatTime(order.created_at) : `${formatDate(order.created_at)}, ${formatTime(order.created_at)}`}

@@ -11,10 +11,19 @@ async function register(req, res, next) {
     const email = String(body.email || '').trim().toLowerCase();
     const errors = {};
 
+    // each text is also checked against the size of its database column,
+    // so a value that is too long gets a clear message instead of a server error
     if (!ALLOWED_ROLES.includes(body.role)) errors.role = 'Choose customer or shop owner';
+
     if (!isFilled(body.fullName)) errors.fullName = 'Full name is required';
+    else if (body.fullName.trim().length > 100) errors.fullName = 'Use 100 characters or fewer';
+
     if (!isValidEmail(email)) errors.email = 'Enter a valid email address';
+    else if (email.length > 120) errors.email = 'Use 120 characters or fewer';
+
     if (!isFilled(body.phone)) errors.phone = 'Phone is required';
+    else if (body.phone.trim().length > 20) errors.phone = 'Use 20 characters or fewer';
+
     if (!isStrongPassword(body.password)) {
       errors.password = 'Use 8 or more characters with a number';
     }
@@ -22,9 +31,16 @@ async function register(req, res, next) {
     // extra fields only for shop owners
     if (body.role === 'shop_owner') {
       if (!isFilled(body.shopName)) errors.shopName = 'Shop name is required';
+      else if (body.shopName.trim().length > 100) errors.shopName = 'Use 100 characters or fewer';
+
       if (!isFilled(body.district)) errors.district = 'District is required';
+      else if (body.district.trim().length > 60) errors.district = 'Use 60 characters or fewer';
+
       if (!isFilled(body.shopPhone)) errors.shopPhone = 'Shop phone is required';
+      else if (body.shopPhone.trim().length > 20) errors.shopPhone = 'Use 20 characters or fewer';
+
       if (!isFilled(body.address)) errors.address = 'Address is required';
+      else if (body.address.trim().length > 255) errors.address = 'Use 255 characters or fewer';
     }
 
     if (Object.keys(errors).length > 0) {

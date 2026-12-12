@@ -41,7 +41,7 @@ The project is built in small steps ([docs/BUILD_PROMPTS.md](docs/BUILD_PROMPTS.
 
 **Phase 7 – Admin extras and polish**
 - [x] Step 15 – Admin overview, users and all orders
-- [ ] Step 16 – Profile, mobile check and polish
+- [x] Step 16 – Profile, mobile check and polish
 
 **Phase 8 – Testing**
 - [ ] Step 17 – Postman collection, test cases and automated tests

@@ -10,6 +10,7 @@ import EmptyState from '../../components/ui/EmptyState'
 import { ImageIcon, PinIcon, StoreIcon } from '../../components/ui/icons'
 import Footer from '../../components/layout/Footer'
 import { HeroPicture, HowItWorks, ShopOwnerBanner } from './HomeSections'
+import WelcomeScreen from './WelcomeScreen'
 import { useAuth } from '../../context/AuthContext'
 import { DISTRICTS } from '../../utils/districts'
 import { formatMoney } from '../../utils/formatMoney'
@@ -30,6 +31,16 @@ const FACTS = [
   { value: 'Live', label: 'order tracking' },
 ]
 
+// The welcome screen is for a new visitor on a phone:
+// a narrow screen, never seen before in this browser, and nobody is logged in.
+function isFirstPhoneVisit() {
+  return (
+    window.matchMedia('(max-width: 639px)').matches &&
+    !localStorage.getItem('welcomeSeen') &&
+    !localStorage.getItem('token')
+  )
+}
+
 // Home page (PDF pages 3–4).
 // The chosen district is kept in the URL (/?district=Başakşehir), so refresh and Back keep it.
 function HomePage() {
@@ -43,6 +54,7 @@ function HomePage() {
   const [reloadKey, setReloadKey] = useState(0)
   const [filter, setFilter] = useState('all')
   const [categories, setCategories] = useState([])
+  const [showWelcome, setShowWelcome] = useState(isFirstPhoneVisit) // checked once, when the page opens
 
   useEffect(() => {
     document.title = 'Komşu · Groceries from the shop next door'
@@ -94,6 +106,12 @@ function HomePage() {
     setReloadKey((key) => key + 1)
   }
 
+  // the flag in localStorage is why the welcome screen only ever shows once
+  function closeWelcome() {
+    localStorage.setItem('welcomeSeen', '1')
+    setShowWelcome(false)
+  }
+
   const visibleShops = shops.filter(FILTERS.find((f) => f.value === filter).test)
   const openCount = shops.filter((shop) => shop.is_open).length
   const place = district || 'Istanbul'
@@ -122,7 +140,8 @@ function HomePage() {
       )
     }
     return (
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      // grid-cols-1 lets the column shrink on phones, so a long shop name can't widen the page
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {visibleShops.map((shop) => (
           <li key={shop.id}>
             <ShopCard shop={shop} />
@@ -134,8 +153,10 @@ function HomePage() {
 
   return (
     <>
+      {showWelcome && <WelcomeScreen onClose={closeWelcome} />}
+
       <div className="mx-auto max-w-6xl px-4">
-        <section className="grid items-center gap-10 py-10 lg:grid-cols-2 lg:py-16">
+        <section className="grid grid-cols-1 items-center gap-10 py-10 lg:grid-cols-2 lg:py-16">
           <div>
             {/* invisible (not removed) while loading, so the title below does not jump */}
             <p className={`inline-flex items-center gap-2 rounded-full bg-green-50 px-3 py-1.5 text-sm font-semibold text-success ${ready ? '' : 'invisible'}`}>

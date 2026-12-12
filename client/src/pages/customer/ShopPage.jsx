@@ -53,6 +53,7 @@ function ShopPage() {
   // the shop and the categories for its tabs
   useEffect(() => {
     let ignore = false
+    document.title = 'Shop · Komşu' // until the shop's name arrives (and if it never does)
     api
       .get(`/shops/${id}`)
       .then((res) => {
@@ -221,7 +222,8 @@ function ShopPage() {
         </p>
       )}
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_320px]">
+      {/* minmax(0, 1fr) and grid-cols-1 let a column shrink, so long product names can't widen the page */}
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
           <div className="relative">
             <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />

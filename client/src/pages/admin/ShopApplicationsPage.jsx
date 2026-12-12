@@ -91,7 +91,8 @@ function ShopApplicationsPage() {
     content = <EmptyState title="Nothing here" text={TABS.find((t) => t.status === tab).empty} />
   } else {
     content = (
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      // grid-cols-1 = one column that may be narrower than its text, so long lines are cut with "…" on phones
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <ul className="space-y-3">
           {visibleShops.map((shop) => (
             <li key={shop.id}>
