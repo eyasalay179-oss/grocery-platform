@@ -5,9 +5,11 @@ const express = require('express');
 const cors = require('cors');
 const pool = require('./src/config/db');
 const errorHandler = require('./src/middleware/errorHandler');
+const { UPLOADS_DIR } = require('./src/services/imageService');
 const authRoutes = require('./src/routes/auth');
 const categoryRoutes = require('./src/routes/categories');
 const adminRoutes = require('./src/routes/admin');
+const myShopRoutes = require('./src/routes/myShop');
 
 const app = express();
 
@@ -15,6 +17,15 @@ const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL }));
 // read JSON request bodies into req.body
 app.use(express.json());
+
+// photos: /uploads/products/abc.jpg is the file server/uploads/products/abc.jpg
+app.use(
+  '/uploads',
+  express.static(UPLOADS_DIR, {
+    // the browser must trust our file type and never guess it (an upload can't run as a web page)
+    setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff'),
+  })
+);
 
 // health check: is the API running and can it reach the database?
 app.get('/api/health', async (req, res, next) => {
@@ -29,6 +40,7 @@ app.get('/api/health', async (req, res, next) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/my-shop', myShopRoutes);
 
 // unknown /api routes -> 404 in our normal error format
 app.use('/api', (req, res) => {

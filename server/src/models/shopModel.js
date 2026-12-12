@@ -9,6 +9,17 @@ async function create(db, { ownerId, name, district, phone, address }) {
   return result.insertId;
 }
 
+// the shop of one owner (in GP1 an owner has exactly one shop)
+async function findByOwnerId(db, ownerId) {
+  const [rows] = await db.query(
+    `SELECT id, owner_id, name, description, address, district, phone, logo_url, delivery_fee,
+            min_order_amount, is_open, status, rejection_reason, created_at
+     FROM shops WHERE owner_id = ?`,
+    [ownerId]
+  );
+  return rows[0];
+}
+
 // shop columns + the owner's details, for the admin pages
 const ADMIN_COLUMNS = `
   s.id, s.name, s.description, s.address, s.district, s.phone, s.logo_url,
@@ -47,4 +58,4 @@ async function updateStatus(db, id, fromStatus, toStatus, reason) {
   return result.affectedRows === 1;
 }
 
-module.exports = { create, findAllForAdmin, findByIdForAdmin, updateStatus };
+module.exports = { create, findByOwnerId, findAllForAdmin, findByIdForAdmin, updateStatus };

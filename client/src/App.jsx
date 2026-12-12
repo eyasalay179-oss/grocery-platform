@@ -9,6 +9,8 @@ import HomePage from './pages/customer/HomePage'
 import ProfilePage from './pages/customer/ProfilePage'
 import ShopApplicationsPage from './pages/admin/ShopApplicationsPage'
 import CategoriesPage from './pages/admin/CategoriesPage'
+import ProductsPage from './pages/shop/ProductsPage'
+import ProductFormPage from './pages/shop/ProductFormPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import NotFoundPage from './pages/NotFoundPage'
 
@@ -42,9 +44,9 @@ function App() {
         <Route path="/shop" element={<OwnerLayout />}>
           <Route index element={<PlaceholderPage title="Overview" step={14} />} />
           <Route path="orders" element={<PlaceholderPage title="Today's orders" step={14} />} />
-          <Route path="products" element={<PlaceholderPage title="Products" step={7} />} />
-          <Route path="products/new" element={<PlaceholderPage title="Add product" step={7} />} />
-          <Route path="products/:id/edit" element={<PlaceholderPage title="Edit product" step={7} />} />
+          <Route path="products" element={<ProductsPage />} />
+          <Route path="products/new" element={<ProductFormPage />} />
+          <Route path="products/:id/edit" element={<ProductFormPage />} />
           <Route path="profile" element={<PlaceholderPage title="Shop profile" step={8} />} />
         </Route>
       </Route>
