@@ -177,4 +177,5 @@ async function cancelOrder(customerId, orderId) {
   return getOrder(customerId, orderId);
 }
 
-module.exports = { placeOrder, listOrders, getOrder, cancelOrder };
+// returnStock is also used when the shop rejects or cancels an order (myOrderService)
+module.exports = { placeOrder, listOrders, getOrder, cancelOrder, returnStock };

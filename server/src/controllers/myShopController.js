@@ -81,4 +81,14 @@ async function setOpen(req, res, next) {
   }
 }
 
-module.exports = { getMyShop, updateProfile, setOpen };
+// GET /api/my-shop/stats
+async function getStats(req, res, next) {
+  try {
+    const stats = await myShopService.getStats(req.user.id);
+    res.json({ stats });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { getMyShop, updateProfile, setOpen, getStats };

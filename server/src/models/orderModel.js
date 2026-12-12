@@ -94,6 +94,65 @@ async function updateStatus(db, id, status, reason) {
   await db.query('UPDATE orders SET status = ?, rejection_reason = ? WHERE id = ?', [status, reason, id]);
 }
 
+// The orders of one shop for the order board, newest first. status is optional (one status only).
+// status_changed_at = when the order got its current status (its newest history row).
+async function findByShop(db, shopId, status) {
+  let sql = `
+    SELECT o.id, o.status, o.total_amount, o.delivery_address, o.contact_phone, o.note,
+           o.rejection_reason, o.created_at, u.full_name AS customer_name,
+           (SELECT SUM(oi.quantity) FROM order_items oi WHERE oi.order_id = o.id) AS item_count,
+           (SELECT MAX(h.changed_at) FROM order_status_history h WHERE h.order_id = o.id) AS status_changed_at
+    FROM orders o
+    JOIN users u ON u.id = o.customer_id
+    WHERE o.shop_id = ?`;
+  const params = [shopId];
+  if (status) {
+    sql += ' AND o.status = ?';
+    params.push(status);
+  }
+  sql += ' ORDER BY o.id DESC';
+
+  const [rows] = await db.query(sql, params);
+  return rows;
+}
+
+// the items of those same orders in one query (the service puts them under their order)
+async function findItemsByShop(db, shopId, status) {
+  let sql = `
+    SELECT oi.id, oi.order_id, oi.product_name, oi.unit_price, oi.quantity
+    FROM order_items oi
+    JOIN orders o ON o.id = oi.order_id
+    WHERE o.shop_id = ?`;
+  const params = [shopId];
+  if (status) {
+    sql += ' AND o.status = ?';
+    params.push(status);
+  }
+  sql += ' ORDER BY oi.id';
+
+  const [rows] = await db.query(sql, params);
+  return rows;
+}
+
+// Numbers for the shop overview, all in one row.
+// SUM(condition) counts the rows where the condition is true (true = 1, false = 0).
+// "Today" comes from the time of the "delivered" history row, not from when the order was placed.
+async function statsByShop(db, shopId) {
+  const [rows] = await db.query(
+    `SELECT
+       COALESCE(SUM(o.status = 'pending'), 0) AS new_orders,
+       COALESCE(SUM(o.status IN ('accepted', 'preparing', 'out_for_delivery')), 0) AS in_progress,
+       COALESCE(SUM(o.status = 'delivered' AND d.changed_at >= CURDATE()), 0) AS delivered_today,
+       COALESCE(SUM(CASE WHEN o.status = 'delivered' AND d.changed_at >= CURDATE()
+                         THEN o.total_amount END), 0) AS sales_today
+     FROM orders o
+     LEFT JOIN order_status_history d ON d.order_id = o.id AND d.status = 'delivered'
+     WHERE o.shop_id = ?`,
+    [shopId]
+  );
+  return rows[0];
+}
+
 module.exports = {
   create,
   addItem,
@@ -104,4 +163,7 @@ module.exports = {
   findHistory,
   lockById,
   updateStatus,
+  findByShop,
+  findItemsByShop,
+  statsByShop,
 };

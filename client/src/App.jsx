@@ -14,6 +14,8 @@ import OrderDetailsPage from './pages/customer/OrderDetailsPage'
 import ProfilePage from './pages/customer/ProfilePage'
 import ShopApplicationsPage from './pages/admin/ShopApplicationsPage'
 import CategoriesPage from './pages/admin/CategoriesPage'
+import OverviewPage from './pages/shop/OverviewPage'
+import OrderBoardPage from './pages/shop/OrderBoardPage'
 import ProductsPage from './pages/shop/ProductsPage'
 import ProductFormPage from './pages/shop/ProductFormPage'
 import ShopProfilePage from './pages/shop/ShopProfilePage'
@@ -48,8 +50,8 @@ function App() {
       {/* shop owner panel */}
       <Route element={<ProtectedRoute roles={['shop_owner']} />}>
         <Route path="/shop" element={<OwnerLayout />}>
-          <Route index element={<PlaceholderPage title="Overview" step={14} />} />
-          <Route path="orders" element={<PlaceholderPage title="Today's orders" step={14} />} />
+          <Route index element={<OverviewPage />} />
+          <Route path="orders" element={<OrderBoardPage />} />
           <Route path="products" element={<ProductsPage />} />
           <Route path="products/new" element={<ProductFormPage />} />
           <Route path="products/:id/edit" element={<ProductFormPage />} />

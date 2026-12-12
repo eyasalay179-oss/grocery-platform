@@ -109,6 +109,20 @@ async function returnStock(db, id, quantity) {
   await db.query('UPDATE products SET stock_quantity = stock_quantity + ? WHERE id = ?', [quantity, id]);
 }
 
+// Products of a shop that are nearly or completely sold out, emptiest first.
+// 3 or fewer is the same rule as "Only 3 left" on the shop page. Hidden products don't count.
+async function findLowStock(db, shopId) {
+  const [rows] = await db.query(
+    `SELECT id, name, unit, image_url, stock_quantity
+     FROM products
+     WHERE shop_id = ? AND is_available = TRUE AND stock_quantity <= 3
+     ORDER BY stock_quantity, name
+     LIMIT 5`,
+    [shopId]
+  );
+  return rows;
+}
+
 module.exports = {
   findByShop,
   findById,
@@ -121,4 +135,5 @@ module.exports = {
   lockForOrder,
   reduceStock,
   returnStock,
+  findLowStock,
 };

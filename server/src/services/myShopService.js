@@ -1,5 +1,7 @@
 const pool = require('../config/db');
 const shopModel = require('../models/shopModel');
+const orderModel = require('../models/orderModel');
+const productModel = require('../models/productModel');
 const { deleteImage } = require('./imageService');
 const httpError = require('../utils/httpError');
 
@@ -35,4 +37,12 @@ async function setOpen(ownerId, isOpen) {
   return shopModel.findByOwnerId(pool, ownerId);
 }
 
-module.exports = { getMyShop, updateProfile, setOpen };
+// the numbers and the low-stock list on the Overview page
+async function getStats(ownerId) {
+  const shop = await getMyShop(ownerId);
+  const numbers = await orderModel.statsByShop(pool, shop.id);
+  const lowStock = await productModel.findLowStock(pool, shop.id);
+  return { ...numbers, low_stock: lowStock };
+}
+
+module.exports = { getMyShop, updateProfile, setOpen, getStats };

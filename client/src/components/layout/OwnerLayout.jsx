@@ -11,9 +11,10 @@ function shopState(shop) {
   return { text: 'Closed', color: 'text-muted', dot: 'bg-gray-400' }
 }
 
-// Shop owner panel (PDF page 24). The new-order count next to "Orders" comes in Step 14.
+// Shop owner panel (PDF page 24).
 function OwnerLayout() {
   const [shop, setShop] = useState(null)
+  const [newOrders, setNewOrders] = useState(0)
 
   // loads the shop for the bottom card; pages call it again after they change the shop
   const refreshShop = useCallback(() => {
@@ -23,13 +24,22 @@ function OwnerLayout() {
       .catch(() => {}) // only the bottom card: the pages show their own errors
   }, [])
 
+  // the orange number next to "Orders": orders that still wait for an answer
+  const refreshNewOrders = useCallback(() => {
+    api
+      .get('/my-shop/stats')
+      .then((res) => setNewOrders(res.data.stats.new_orders))
+      .catch(() => {}) // only a badge: the pages show their own errors
+  }, [])
+
   useEffect(() => {
     refreshShop()
-  }, [refreshShop])
+    refreshNewOrders()
+  }, [refreshShop, refreshNewOrders])
 
   const links = [
     { to: '/shop', label: 'Overview' },
-    { to: '/shop/orders', label: 'Orders' },
+    { to: '/shop/orders', label: 'Orders', count: newOrders },
     { to: '/shop/products', label: 'Products' },
     { to: '/shop/profile', label: 'Shop profile' },
   ]
@@ -48,13 +58,14 @@ function OwnerLayout() {
     )
   }
 
+  // the pages inside read these with useOutletContext(); shop is null until it has loaded
   return (
     <SideLayout
       panelName="Shop panel"
       homePath="/shop"
       links={links}
       bottomCard={bottomCard}
-      outletContext={{ refreshShop }}
+      outletContext={{ shop, refreshShop, refreshNewOrders }}
     />
   )
 }

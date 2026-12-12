@@ -4,6 +4,7 @@ const requireRole = require('../middleware/requireRole');
 const imageUpload = require('../middleware/upload');
 const myShopController = require('../controllers/myShopController');
 const myProductController = require('../controllers/myProductController');
+const myOrderController = require('../controllers/myOrderController');
 
 const router = express.Router();
 const uploadProductImage = imageUpload('products');
@@ -19,6 +20,7 @@ router.use(verifyToken, requireRole('shop_owner'));
 router.get('/', myShopController.getMyShop);
 router.put('/', uploadShopLogo, myShopController.updateProfile);
 router.patch('/open', myShopController.setOpen);
+router.get('/stats', myShopController.getStats);
 
 router.get('/products', myProductController.list);
 router.get('/products/:id', myProductController.getOne);
@@ -27,5 +29,9 @@ router.post('/products', uploadProductImage, myProductController.create);
 router.put('/products/:id', uploadProductImage, myProductController.update);
 router.patch('/products/:id/availability', myProductController.setAvailability);
 router.delete('/products/:id', myProductController.remove);
+
+// the orders customers placed at this shop
+router.get('/orders', myOrderController.list);
+router.patch('/orders/:id/status', myOrderController.changeStatus);
 
 module.exports = router;

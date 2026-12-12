@@ -36,3 +36,17 @@ export function formatDay(value) {
   if (days === 1) return 'Yesterday'
   return formatDate(value)
 }
+
+// "just now", "5 min ago", "2 h ago", or the date when it is a day or older
+export function formatTimeAgo(value) {
+  const minutes = Math.floor((Date.now() - new Date(value).getTime()) / 60000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes} min ago`
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h ago`
+  return formatDate(value)
+}
+
+// is this date and time on today's date?
+export function isToday(value) {
+  return daysSince(value) === 0
+}
